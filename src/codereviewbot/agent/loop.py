@@ -151,7 +151,7 @@ def run_review(
         if response.tool_calls:
             for call in response.tool_calls:
                 logger.info("Review step %d requested tool %s", step, call.name)
-            _append_tool_turn(messages, response.tool_calls, repo, dry_run)
+            _append_tool_turn(messages, response.tool_calls, repo, dry_run, tool_cache)
             continue
 
         try:
