@@ -31,6 +31,7 @@ def _initial_messages(
             "role": "user",
             "content": (
                 f"Review pull request #{pr_number} in {repo}. Use the diff below.\n\n"
+                "--- BEGIN PULL REQUEST DIFF ---\n"
         },
     ]
 
