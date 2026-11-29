@@ -1,5 +1,7 @@
 """Tests for parsing validated review results."""
 
+import json
+
 import pytest
 
 from codereviewbot.models import ReviewParseError, parse_review_json
@@ -49,3 +51,62 @@ def test_parse_missing_fields_raises_schema_error() -> None:
     """Required review fields cannot be omitted."""
     with pytest.raises(ReviewParseError, match="does not match the expected schema"):
         parse_review_json('{"summary":"Missing comments."}')
+
+
+@pytest.mark.parametrize(
+    ("field", "severity", "expected"),
+    [
+        ("findings", "HIGH", "major"),
+        ("issues", "Medium", "minor"),
+        ("comments", "LOW", "nit"),
+        ("comments", "Warning", "minor"),
+        ("comments", "Error", "major"),
+        ("comments", "CRITICAL", "critical"),
+    ],
+)
+def test_parse_aliases_and_severity_synonyms(
+    field: str,
+    severity: str,
+    expected: str,
+) -> None:
+    """Normalize comment-list aliases and supported severity forms."""
+    value = {
+        field: [
+            {
+                "path": "src/app.py",
+                "line": 8,
+                "severity": severity,
+                "message": "Check this.",
+            }
+        ]
+    }
+
+    result = parse_review_json(json.dumps(value))
+
+    assert result.summary == ""
+    assert result.comments[0].severity == expected
+
+
+def test_parse_bare_comment_list_and_missing_summary() -> None:
+    """Treat a top-level list as comments and fill its missing summary."""
+    comment_list = (
+        '[{"path":"src/app.py","line":8,"severity":"minor",'
+        '"message":"Check this."}]'
+    )
+
+    result = parse_review_json(comment_list)
+
+    assert result.summary == ""
+    assert len(result.comments) == 1
+
+
+def test_parse_unknown_severity_has_safe_machine_reason_and_details() -> None:
+    """Unknown severities remain invalid and errors contain no input values."""
+    invalid_review = VALID_REVIEW.replace('"minor"', '"urgent"')
+
+    with pytest.raises(ReviewParseError) as error:
+        parse_review_json(invalid_review)
+
+    assert error.value.reason == "bad_schema"
+    assert any("comments.0.severity" in item and "literal_error" in item for item in error.value.details)
+    assert "urgent" not in str(error.value)
