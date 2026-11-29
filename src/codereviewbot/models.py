@@ -42,7 +42,7 @@ def parse_review_json(text: str) -> ReviewResult:
     if source.startswith("```"):
         lines = source.splitlines()
         if len(lines) < 2 or lines[-1].strip() != "```":
-            raise ReviewParseError("Review output has an unclosed Markdown code fence.")
+            raise ReviewParseError("invalid_json")
         source = "\n".join(lines[1:-1]).strip()
 
     try:
