@@ -106,7 +106,6 @@ def _append_tool_turn(
             {
                 "type": "function_call_output",
                 "call_id": call.id,
-                "output": _tool_output(call, repo, dry_run),
             }
         )
 
