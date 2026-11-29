@@ -70,6 +70,7 @@ def _tool_output(
     """Run one call and encode either its value or a short error for the model."""
     key = _cache_key(call)
     if key in cache:
+        return json.dumps(
     try:
         result = _run_tool(call, repo, dry_run)
     except Exception as error:
