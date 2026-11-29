@@ -81,6 +81,7 @@ def _tool_output(
         result = {"error": message or "Tool failed."}
     output = json.dumps(result, ensure_ascii=False, default=str)
     cache[key] = output
+    return output
 
 
 def _append_tool_turn(
