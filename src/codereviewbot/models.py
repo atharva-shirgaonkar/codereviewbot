@@ -50,6 +50,8 @@ def parse_review_json(text: str) -> ReviewResult:
     except json.JSONDecodeError:
         raise ReviewParseError("invalid_json") from None
 
+    if isinstance(data, list):
+        data = {"summary": "", "comments": data}
 
     try:
         return ReviewResult.model_validate(data)
