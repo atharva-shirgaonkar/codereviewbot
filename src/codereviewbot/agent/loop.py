@@ -20,6 +20,7 @@ class StepLimitError(RuntimeError):
 
 
 def _initial_messages(
+    repo: str,
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {
