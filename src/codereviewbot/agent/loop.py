@@ -71,6 +71,7 @@ def _tool_output(
     key = _cache_key(call)
     if key in cache:
         return json.dumps(
+            {"result": json.loads(cache[key]), "note": "Already provided above."},
     try:
         result = _run_tool(call, repo, dry_run)
     except Exception as error:
