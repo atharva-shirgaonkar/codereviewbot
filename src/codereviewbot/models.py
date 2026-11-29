@@ -37,7 +37,6 @@ class ReviewResult(BaseModel):
 
 
 def parse_review_json(text: str) -> ReviewResult:
-    """Parse JSON review output, optionally wrapped in Markdown fences."""
     source = text.strip()
     if source.startswith("```"):
         lines = source.splitlines()
