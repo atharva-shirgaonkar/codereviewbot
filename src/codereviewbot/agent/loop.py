@@ -73,6 +73,7 @@ def _tool_output(
         return json.dumps(
             {"result": json.loads(cache[key]), "note": "Already provided above."},
             ensure_ascii=False,
+        )
     try:
         result = _run_tool(call, repo, dry_run)
     except Exception as error:
