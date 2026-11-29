@@ -57,6 +57,7 @@ def _run_tool(call: ToolCall, repo: str, dry_run: bool) -> Any:
 
 def _cache_key(call: ToolCall) -> tuple[str, str]:
     """Return a stable cache key for a tool and its argument object."""
+    arguments = json.dumps(call.arguments, sort_keys=True, separators=(",", ":"), default=str)
     """Run one call and encode either its value or a short error for the model."""
     try:
         result = _run_tool(call, repo, dry_run)
