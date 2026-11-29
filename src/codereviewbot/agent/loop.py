@@ -33,6 +33,7 @@ def _initial_messages(
                 f"Review pull request #{pr_number} in {repo}. Use the diff below.\n\n"
                 "--- BEGIN PULL REQUEST DIFF ---\n"
                 f"{diff}\n"
+                "--- END PULL REQUEST DIFF ---"
         },
     ]
 
