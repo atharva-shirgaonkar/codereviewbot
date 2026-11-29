@@ -80,6 +80,7 @@ def _tool_output(
         message = " ".join(str(error).split())[:300]
         result = {"error": message or "Tool failed."}
     output = json.dumps(result, ensure_ascii=False, default=str)
+    cache[key] = output
 
 
 def _append_tool_turn(
