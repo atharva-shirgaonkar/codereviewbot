@@ -9,6 +9,10 @@ from pydantic import BaseModel, ValidationError
 class ReviewParseError(ValueError):
     """Raised when model output is not a valid review result."""
 
+    def __init__(self, reason: str, details: tuple[str, ...] = ()) -> None:
+        self.reason = reason
+        self.details = details
+        detail_text = f": {', '.join(details)}" if details else ""
 
 class ReviewComment(BaseModel):
     """One finding tied to a file and line."""
