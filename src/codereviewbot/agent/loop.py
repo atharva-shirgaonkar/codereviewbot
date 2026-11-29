@@ -29,7 +29,6 @@ def _initial_messages(
         {"role": "system", "content": SYSTEM_PROMPT},
         {
             "role": "user",
-            "content": f"Review pull request #{pr_number} in {repo}.",
         },
     ]
 
