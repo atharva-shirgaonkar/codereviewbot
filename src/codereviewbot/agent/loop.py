@@ -21,6 +21,7 @@ class StepLimitError(RuntimeError):
 
 def _initial_messages(
     repo: str,
+    diff: str,
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {
