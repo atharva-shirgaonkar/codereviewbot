@@ -29,6 +29,7 @@ def _initial_messages(
         {"role": "system", "content": SYSTEM_PROMPT},
         {
             "role": "user",
+            "content": (
         },
     ]
 
