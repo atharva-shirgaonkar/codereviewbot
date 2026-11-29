@@ -48,7 +48,8 @@ def parse_review_json(text: str) -> ReviewResult:
     try:
         data = json.loads(source)
     except json.JSONDecodeError:
-        raise ReviewParseError("Review output is not valid JSON.") from None
+        raise ReviewParseError("invalid_json") from None
+
 
     try:
         return ReviewResult.model_validate(data)
