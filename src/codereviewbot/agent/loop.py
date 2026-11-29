@@ -138,6 +138,8 @@ def run_review(
         diff_for_prompt = f"Diff unavailable: {message}"
     tool_cache: dict[tuple[str, str], str] = {
         _cache_key(diff_call): cached_diff,
+    }
+    messages = _initial_messages(repo, pr_number, diff_for_prompt)
     usage_tracker = tracker or UsageTracker()
     parse_failures = 0
 
