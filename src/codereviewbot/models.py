@@ -57,6 +57,10 @@ def parse_review_json(text: str) -> ReviewResult:
         if "comments" not in data:
             for alias in ("findings", "issues"):
                 if alias in data:
+                    data["comments"] = data[alias]
+                    break
+        data.setdefault("summary", "")
+        data["comments"] = _normalize_severity_values(data.get("comments"))
 
     try:
         return ReviewResult.model_validate(data)
