@@ -34,6 +34,7 @@ def _initial_messages(
                 "--- BEGIN PULL REQUEST DIFF ---\n"
                 f"{diff}\n"
                 "--- END PULL REQUEST DIFF ---"
+            ),
         },
     ]
 
