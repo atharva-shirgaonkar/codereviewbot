@@ -52,6 +52,11 @@ def parse_review_json(text: str) -> ReviewResult:
 
     if isinstance(data, list):
         data = {"summary": "", "comments": data}
+    elif isinstance(data, dict):
+        data = dict(data)
+        if "comments" not in data:
+            for alias in ("findings", "issues"):
+                if alias in data:
 
     try:
         return ReviewResult.model_validate(data)
