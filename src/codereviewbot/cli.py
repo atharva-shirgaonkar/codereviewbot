@@ -8,6 +8,7 @@ from .agent.llm_client import HttpLLMClient
 from .agent.loop import run_review
 from .config import get_settings
 from .logging_setup import setup_logging
+from .models import ReviewParseError
 from .usage import UsageTracker
 
 
@@ -34,6 +35,9 @@ def main() -> None:
             tracker=tracker,
             dry_run=not args.post_comments,
         )
+    except ReviewParseError as error:
+        logging.getLogger(__name__).error("Review failed: %s", error.reason)
+        raise SystemExit(1) from None
     except Exception as error:
         logging.getLogger(__name__).error("Review failed: %s", error)
         raise SystemExit(1) from None
