@@ -19,6 +19,7 @@ class StepLimitError(RuntimeError):
     """Raised when a review needs more model turns than allowed."""
 
 
+def _initial_messages(
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {
