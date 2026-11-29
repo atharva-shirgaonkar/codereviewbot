@@ -128,6 +128,10 @@ def run_review(
         name="get_diff",
         arguments={"repo": repo, "pr_number": pr_number},
     )
+    try:
+        prefetched_diff = tools.truncate_diff(tools.get_diff(repo, pr_number))
+        cached_diff = json.dumps(prefetched_diff, ensure_ascii=False)
+        diff_for_prompt = prefetched_diff
     usage_tracker = tracker or UsageTracker()
     parse_failures = 0
 
