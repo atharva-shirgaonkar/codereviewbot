@@ -124,6 +124,10 @@ def run_review(
         raise ValueError("max_steps must be at least 1.")
 
     diff_call = ToolCall(
+        id="prefetch-diff",
+        name="get_diff",
+        arguments={"repo": repo, "pr_number": pr_number},
+    )
     usage_tracker = tracker or UsageTracker()
     parse_failures = 0
 
