@@ -64,5 +64,32 @@ def parse_review_json(text: str) -> ReviewResult:
 
     try:
         return ReviewResult.model_validate(data)
-    except ValidationError:
-        raise ReviewParseError("Review JSON does not match the expected schema.") from None
+    except ValidationError as error:
+        details = tuple(
+            f"{'.'.join(str(part) for part in item['loc'])} ({item['type']})"
+            for item in error.errors(include_input=False)
+        )
+        raise ReviewParseError("bad_schema", details) from None
+
+
+def _normalize_severity_values(data: object) -> object:
+    """Normalize known severity casing and aliases before strict validation."""
+    aliases = {
+        "high": "major",
+        "medium": "minor",
+        "low": "nit",
+        "warning": "minor",
+        "error": "major",
+    }
+    if not isinstance(data, list):
+        return data
+    normalized: list[object] = []
+    for item in data:
+        if isinstance(item, dict):
+            item = dict(item)
+            severity = item.get("severity")
+            if isinstance(severity, str):
+                normalized_severity = severity.strip().lower()
+                item["severity"] = aliases.get(normalized_severity, normalized_severity)
+        normalized.append(item)
+    return normalized
