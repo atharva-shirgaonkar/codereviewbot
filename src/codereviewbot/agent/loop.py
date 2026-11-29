@@ -66,6 +66,7 @@ def _tool_output(
     repo: str,
     dry_run: bool,
     cache: dict[tuple[str, str], str],
+) -> str:
     """Run one call and encode either its value or a short error for the model."""
     try:
         result = _run_tool(call, repo, dry_run)
