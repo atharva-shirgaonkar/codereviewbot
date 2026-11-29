@@ -123,7 +123,7 @@ def run_review(
     if max_steps < 1:
         raise ValueError("max_steps must be at least 1.")
 
-    messages = _initial_messages(repo, pr_number)
+    diff_call = ToolCall(
     usage_tracker = tracker or UsageTracker()
     parse_failures = 0
 
