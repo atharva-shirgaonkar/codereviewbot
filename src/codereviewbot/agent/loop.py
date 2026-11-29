@@ -23,6 +23,8 @@ def _initial_messages(
     repo: str,
     pr_number: int,
     diff: str,
+) -> list[dict[str, Any]]:
+    """Create the initial history with a clearly delimited prefetched diff."""
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {
