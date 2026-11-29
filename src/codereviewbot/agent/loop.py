@@ -132,6 +132,12 @@ def run_review(
         prefetched_diff = tools.truncate_diff(tools.get_diff(repo, pr_number))
         cached_diff = json.dumps(prefetched_diff, ensure_ascii=False)
         diff_for_prompt = prefetched_diff
+    except Exception as error:
+        message = " ".join(str(error).split())[:300] or "Tool failed."
+        cached_diff = json.dumps({"error": message}, ensure_ascii=False)
+        diff_for_prompt = f"Diff unavailable: {message}"
+    tool_cache: dict[tuple[str, str], str] = {
+        _cache_key(diff_call): cached_diff,
     usage_tracker = tracker or UsageTracker()
     parse_failures = 0
 
