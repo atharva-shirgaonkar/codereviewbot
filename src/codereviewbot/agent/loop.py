@@ -55,6 +55,7 @@ def _run_tool(call: ToolCall, repo: str, dry_run: bool) -> Any:
     return {"error": f"Unknown tool: {call.name}"}
 
 
+def _cache_key(call: ToolCall) -> tuple[str, str]:
     """Run one call and encode either its value or a short error for the model."""
     try:
         result = _run_tool(call, repo, dry_run)
