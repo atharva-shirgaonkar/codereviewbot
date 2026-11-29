@@ -1,6 +1,7 @@
 """Tests for the bounded review loop using scripted model responses."""
 
 import json
+import logging
 
 import pytest
 
@@ -25,14 +26,23 @@ def _review_json(summary: str = "No issues found.") -> str:
     return json.dumps({"summary": summary, "comments": []})
 
 
+@pytest.fixture(autouse=True)
+def stub_prefetched_diff(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep all loop tests offline unless a test supplies a specific diff."""
+    monkeypatch.setattr(loop.tools, "get_diff", lambda repo, pr_number: "prefetched diff")
+
+
 def test_tool_call_then_final_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     """Run the requested diff tool and send linked output on the next turn."""
     def fake_diff(repo: str, pr_number: int) -> str:
         assert repo == "owner/project"
         assert pr_number == 12
+        diff_calls.append((repo, pr_number))
         return "diff text"
 
+    diff_calls: list[tuple[str, int]] = []
     monkeypatch.setattr(loop.tools, "get_diff", fake_diff)
+    monkeypatch.setattr(loop.tools, "truncate_diff", lambda diff: f"[truncated] {diff}")
     client = FakeLLMClient(
         [
             _response(calls=[ToolCall(
@@ -47,6 +57,7 @@ def test_tool_call_then_final_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     result = run_review("owner/project", 12, client)
 
     assert result.summary == "Reviewed diff."
+    assert diff_calls == [("owner/project", 12)]
     history = client.messages_received[1]
     assert history[2] == {
         "type": "function_call",
@@ -56,7 +67,14 @@ def test_tool_call_then_final_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     }
     output = json.loads(history[3]["output"])
     assert history[3]["call_id"] == "call-1"
-    assert output.startswith("diff text")
+    assert output == {
+        "result": "[truncated] diff text",
+        "note": "Already provided above.",
+    }
+    initial_user_message = client.messages_received[0][1]["content"]
+    assert "--- BEGIN PULL REQUEST DIFF ---" in initial_user_message
+    assert "[truncated] diff text" in initial_user_message
+    assert "--- END PULL REQUEST DIFF ---" in initial_user_message
     assert client.messages_received[0] == history[:2]
 
 
@@ -107,7 +125,8 @@ def test_tool_error_is_passed_to_model(monkeypatch: pytest.MonkeyPatch) -> None:
     run_review("owner/project", 12, client)
 
     assert json.loads(client.messages_received[1][3]["output"]) == {
-        "error": "diff unavailable"
+        "result": {"error": "diff unavailable"},
+        "note": "Already provided above.",
     }
 
 
@@ -118,7 +137,25 @@ def test_bad_json_then_fixed() -> None:
     result = run_review("owner/project", 12, client)
 
     assert result.summary == "Fixed."
+    assert "invalid_json" in client.messages_received[1][-1]["content"]
     assert "Return a corrected JSON" in client.messages_received[1][-1]["content"]
+
+
+def test_failing_reply_debug_log_is_limited_and_not_logged_at_info(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Only DEBUG logs include a capped excerpt of invalid model output."""
+    caplog.set_level(logging.DEBUG, logger=loop.__name__)
+    invalid_reply = "x" * 700
+    client = FakeLLMClient([_response(invalid_reply), _response(_review_json())])
+
+    run_review("owner/project", 12, client)
+
+    debug_logs = [record.getMessage() for record in caplog.records if record.levelno == logging.DEBUG]
+    info_logs = [record.getMessage() for record in caplog.records if record.levelno == logging.INFO]
+    assert len(debug_logs) == 1
+    assert debug_logs[0].endswith("x" * 500)
+    assert all(invalid_reply not in message for message in info_logs)
 
 
 def test_bad_json_twice_raises() -> None:
