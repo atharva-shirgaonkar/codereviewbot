@@ -37,6 +37,7 @@ class ReviewResult(BaseModel):
 
 
 def parse_review_json(text: str) -> ReviewResult:
+    """Parse and normalize model review JSON without exposing invalid values."""
     source = text.strip()
     if source.startswith("```"):
         lines = source.splitlines()
