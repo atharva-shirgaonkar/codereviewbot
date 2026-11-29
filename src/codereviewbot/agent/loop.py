@@ -156,8 +156,9 @@ def run_review(
 
         try:
             return parse_review_json(response.content or "")
-        except ReviewParseError:
+        except ReviewParseError as error:
             parse_failures += 1
+            logger.debug("Invalid model reply (first 500 characters): %s", (response.content or "")[:500])
             if parse_failures >= 2:
                 raise
             messages.extend(
