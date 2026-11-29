@@ -166,8 +166,9 @@ def run_review(
                     {"role": "assistant", "content": response.content or ""},
                     {
                         "role": "user",
-                        "content": "Your response was not valid review JSON. "
-                        "Return a corrected JSON object matching ReviewResult only.",
+                        "content": "Your response failed review parsing: "
+                        f"{error.reason}. Return a corrected JSON object matching "
+                        "ReviewResult only.",
                     },
                 ]
             )
