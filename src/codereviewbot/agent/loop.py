@@ -79,7 +79,6 @@ def _tool_output(
     except Exception as error:
         message = " ".join(str(error).split())[:300]
         result = {"error": message or "Tool failed."}
-    return json.dumps(result, ensure_ascii=False, default=str)
 
 
 def _append_tool_turn(
