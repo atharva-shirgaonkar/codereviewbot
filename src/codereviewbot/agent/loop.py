@@ -60,6 +60,7 @@ def _cache_key(call: ToolCall) -> tuple[str, str]:
     arguments = json.dumps(call.arguments, sort_keys=True, separators=(",", ":"), default=str)
     return call.name, arguments
 
+
 def _tool_output(
     """Run one call and encode either its value or a short error for the model."""
     try:
