@@ -13,6 +13,10 @@ class ReviewParseError(ValueError):
         self.reason = reason
         self.details = details
         detail_text = f": {', '.join(details)}" if details else ""
+        if reason == "invalid_json":
+            message = "Review output is not valid JSON (invalid_json)."
+        else:
+            message = f"Review JSON does not match the expected schema (bad_schema{detail_text})."
 
 class ReviewComment(BaseModel):
     """One finding tied to a file and line."""
