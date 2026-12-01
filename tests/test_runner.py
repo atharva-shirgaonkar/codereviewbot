@@ -93,6 +93,77 @@ def test_runner_records_case_error_and_writes_summary(
     assert json.loads((output_dir / "summary.json").read_text(encoding="utf-8")) == summary
 
 
+def test_runner_run_all_writes_scores_and_report(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Save judge scores, noise totals, report, and both configured model names."""
+    settings = Settings(llm_model="reviewer-model", llm_judge_model="judge-model")
+    monkeypatch.setattr(runner, "get_settings", lambda: settings)
+
+    def fake_review(*args: Any, **kwargs: Any) -> ReviewResult:
+        return ReviewResult(
+            summary="Found one issue.",
+            comments=[
+                ReviewComment(
+                    path="src/a.py", line=4, severity="major", message="expected issue"
+                )
+            ],
+        )
+
+    monkeypatch.setattr(runner, "run_review", fake_review)
+    output_dir = tmp_path / "run-all"
+    summary = runner.run_eval(
+        [_case("complete")],
+        FakeLLMClient([]),
+        FakeJudge(True),
+        output_dir,
+        usefulness_judge=FakeUsefulnessJudge(False),
+        score=True,
+    )
+
+    scores = json.loads((output_dir / "scores.json").read_text(encoding="utf-8"))
+    report = (output_dir / "report.md").read_text(encoding="utf-8")
+    assert summary["reviewer_model"] == "reviewer-model"
+    assert summary["judge_model"] == "judge-model"
+    assert scores["case_scores"][0]["score"]["true_positives"] == 1
+    assert scores["noise"]["noise_rate"] == 0.0
+    assert "| Precision |" in report
+
+
+def test_runner_resume_skips_cases_with_saved_results(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Resume from an existing case file without calling the reviewer again."""
+    monkeypatch.setattr(runner, "get_settings", lambda: Settings(llm_model="fake-model"))
+    review_calls: list[str] = []
+
+    def fake_review(repo: str, pr_number: int, client: FakeLLMClient, **kwargs: Any) -> ReviewResult:
+        review_calls.append(repo)
+        return ReviewResult(summary="Complete.", comments=[])
+
+    monkeypatch.setattr(runner, "run_review", fake_review)
+    cases = [_case("saved")]
+    output_dir = tmp_path / "resume"
+    client = FakeLLMClient([])
+    judge = FakeJudge()
+    usefulness_judge = FakeUsefulnessJudge()
+    runner.run_eval(cases, client, judge, output_dir, usefulness_judge=usefulness_judge)
+    resumed = runner.run_eval(
+        cases,
+        client,
+        judge,
+        output_dir,
+        usefulness_judge=usefulness_judge,
+        resume=True,
+        score=True,
+    )
+
+    assert review_calls == ["owner/project"]
+    assert resumed["case_count"] == 1
+    assert (output_dir / "scores.json").exists()
+    assert (output_dir / "report.md").exists()
+
+
 def test_llm_judge_uses_fake_client_without_tools() -> None:
     """The judge accepts strict JSON and makes a tool-free fake request."""
     response = ModelResponse(
