@@ -19,6 +19,10 @@ def results_table(summary_path: str | Path) -> str:
 
     aggregate = summary.get("aggregate", {})
     rows = [
+        ("Cases run", summary.get("cases_run", summary.get("case_count", "unknown"))),
+        ("Cases errored", summary.get("cases_errored", summary.get("error_count", "unknown"))),
+        ("Cases with zero comments", summary.get("cases_with_zero_comments", "unknown")),
+        ("Cases with missing summary", summary.get("cases_with_missing_summary", "unknown")),
         ("Precision", aggregate.get("micro_precision", "unknown")),
         ("Recall", aggregate.get("micro_recall", "unknown")),
         ("F1", aggregate.get("micro_f1", "unknown")),
@@ -38,4 +42,11 @@ def results_table(summary_path: str | Path) -> str:
     )
     lines = ["| Metric | Value |", "| --- | --- |"]
     lines.extend(f"| {_cell(name)} | {_cell(value)} |" for name, value in rows)
-    return "\n".join(lines)
+    cases_run = summary.get("cases_run", summary.get("case_count", 0))
+    cases_errored = summary.get("cases_errored", summary.get("error_count", 0))
+    zero_comment_cases = summary.get("cases_with_zero_comments", 0)
+    warning = cases_errored > 0 or (cases_run > 0 and zero_comment_cases == cases_run)
+    table = "\n".join(lines)
+    if warning:
+        return "Warning: scores may not reflect model quality.\n\n" + table
+    return table
