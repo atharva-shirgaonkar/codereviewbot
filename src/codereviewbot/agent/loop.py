@@ -25,6 +25,9 @@ class PrefetchError(RuntimeError):
 
 def _safe_prefetch_reason(error: Exception) -> str:
     """Summarize common GitHub fetch failures without exposing request details."""
+    if isinstance(error, tools.GitHubApiError):
+        import re
+
 def _initial_messages(
     repo: str,
     pr_number: int,
