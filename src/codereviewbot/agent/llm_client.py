@@ -25,9 +25,11 @@ class HttpLLMClient:
         self,
         client: httpx.Client | None = None,
         timeout: float | None = None,
+        model: str | None = None,
     ) -> None:
         self._client = client
         self._timeout = timeout
+        self._model = model
 
     def chat(
         self,
@@ -53,7 +55,8 @@ class HttpLLMClient:
         api_key = None if local_endpoint else settings.require_llm_api_key()
         if not settings.llm_base_url:
             raise LLMClientError("LLM_BASE_URL must be set before calling the model.")
-        if not settings.llm_model:
+        model = self._model or settings.llm_model
+        if not model:
             raise LLMClientError("LLM_MODEL must be set before calling the model.")
 
         timeout = self._timeout
@@ -66,13 +69,13 @@ class HttpLLMClient:
         if style == "chat_completions":
             url = f"{settings.llm_base_url.rstrip('/')}/chat/completions"
             payload = {
-                "model": settings.llm_model,
+                "model": model,
                 "messages": self._chat_messages(messages),
                 "tools": self._chat_tools(tools),
             }
         else:
             url = f"{settings.llm_base_url.rstrip('/')}/responses"
-            payload = {"model": settings.llm_model, "input": messages, "tools": tools}
+            payload = {"model": model, "input": messages, "tools": tools}
         path = httpx.URL(url).path
         headers = {
             "Content-Type": "application/json",
