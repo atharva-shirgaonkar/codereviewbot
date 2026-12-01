@@ -2,7 +2,10 @@
 
 import json
 import logging
+import re
 from typing import Any
+
+import httpx
 
 from ..models import ReviewParseError, ReviewResult, parse_review_json_ex
 from ..usage import UsageTracker
@@ -26,14 +29,12 @@ class PrefetchError(RuntimeError):
 def _safe_prefetch_reason(error: Exception) -> str:
     """Summarize common GitHub fetch failures without exposing request details."""
     if isinstance(error, tools.GitHubApiError):
-        import re
-
         status = re.search(r"HTTP (\d+)", str(error))
         return f"GitHub API returned HTTP {status.group(1)}." if status else "GitHub API request failed."
-    if isinstance(error, tools.httpx.TimeoutException):
+    if isinstance(error, httpx.TimeoutException):
         return "GitHub request timed out."
     if isinstance(error, ValueError):
-        return " ".join(str(error).split())[:160] or "Invalid pull request details."
+        return "Invalid repository or pull request details."
     return f"{type(error).__name__} while requesting the diff."
 
 
