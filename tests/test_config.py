@@ -30,7 +30,14 @@ def test_settings_read_environment_variables(
 def test_settings_use_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     """Optional settings should have safe defaults when variables are absent."""
     monkeypatch.setattr(config, "load_dotenv", lambda: False)
-    for name in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_API_STYLE", "LOG_LEVEL"):
+    for name in (
+        "LLM_API_KEY",
+        "LLM_BASE_URL",
+        "LLM_MODEL",
+        "LLM_API_STYLE",
+        "LOG_LEVEL",
+        "GITHUB_TOKEN",
+    ):
         monkeypatch.delenv(name, raising=False)
 
     settings = get_settings()
@@ -40,3 +47,12 @@ def test_settings_use_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.llm_model is None
     assert settings.llm_api_style == "responses"
     assert settings.log_level == "INFO"
+    assert settings.github_token is None
+
+
+def test_empty_github_token_becomes_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An empty GITHUB_TOKEN environment value is treated as unset."""
+    monkeypatch.setattr(config, "load_dotenv", lambda: False)
+    monkeypatch.setenv("GITHUB_TOKEN", " \t ")
+
+    assert get_settings().github_token is None
