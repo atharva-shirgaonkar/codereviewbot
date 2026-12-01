@@ -4,7 +4,7 @@ import json
 import logging
 from typing import Any
 
-from ..models import ReviewParseError, ReviewResult, parse_review_json
+from ..models import ReviewParseError, ReviewResult, parse_review_json_ex
 from ..usage import UsageTracker
 from . import tools
 from .prompts import SYSTEM_PROMPT
