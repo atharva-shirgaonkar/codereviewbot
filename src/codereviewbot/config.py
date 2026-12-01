@@ -46,7 +46,7 @@ def get_settings() -> Settings:
         llm_judge_model=os.getenv("LLM_JUDGE_MODEL") or os.getenv("LLM_MODEL"),
         llm_api_style=os.getenv("LLM_API_STYLE", "responses"),
         llm_timeout_seconds=os.getenv("LLM_TIMEOUT_SECONDS") or None,
-        github_token=os.getenv("GITHUB_TOKEN"),
+        github_token=(os.getenv("GITHUB_TOKEN") or "").strip() or None,
         llm_input_price_per_m=os.getenv("LLM_INPUT_PRICE_PER_M") or None,
         llm_output_price_per_m=os.getenv("LLM_OUTPUT_PRICE_PER_M") or None,
         log_level=os.getenv("LOG_LEVEL", "INFO"),
