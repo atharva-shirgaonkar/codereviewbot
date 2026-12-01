@@ -7,7 +7,7 @@ import pytest
 
 from codereviewbot.agent import loop
 from codereviewbot.agent.fake_client import FakeLLMClient
-from codereviewbot.agent.loop import StepLimitError, run_review
+from codereviewbot.agent.loop import PrefetchError, StepLimitError, run_review
 from codereviewbot.agent.types import ModelResponse, ToolCall, Usage
 from codereviewbot.usage import UsageTracker
 
@@ -83,6 +83,24 @@ def test_plain_final_answer() -> None:
     result = run_review("owner/project", 12, FakeLLMClient([_response(_review_json())]))
 
     assert result.comments == []
+
+
+def test_diff_prefetch_failure_stops_before_model_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failed initial diff fetch raises safely without calling the model."""
+    def fail_diff(repo: str, pr_number: int) -> str:
+        raise RuntimeError("Authorization: Bearer private-token")
+
+    monkeypatch.setattr(loop.tools, "get_diff", fail_diff)
+    client = FakeLLMClient([])
+
+    with pytest.raises(PrefetchError, match="Could not fetch the pull request diff") as error:
+        run_review("owner/project", 12, client)
+
+    assert "RuntimeError" in str(error.value)
+    assert "private-token" not in str(error.value)
+    assert client.messages_received == []
 
 
 def test_wrong_repository_tool_call_is_rejected() -> None:
