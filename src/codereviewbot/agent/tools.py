@@ -37,7 +37,9 @@ def _headers(accept: str) -> dict[str, str]:
     }
     token = get_settings().github_token
     if token is not None:
-        headers["Authorization"] = f"Bearer {token.get_secret_value()}"
+        token_value = token.get_secret_value().strip()
+        if token_value:
+            headers["Authorization"] = f"Bearer {token_value}"
     return headers
 
 
