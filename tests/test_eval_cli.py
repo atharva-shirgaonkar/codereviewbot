@@ -95,3 +95,33 @@ def test_run_all_cli_writes_scores_and_report(
     assert summary["reviewer_model"] == "reviewer-model"
     assert summary["judge_model"] == "judge-model"
     assert "judge-model" not in cases_path.read_text(encoding="utf-8")
+
+
+def test_empty_dataset_exits_with_clear_message(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The eval CLI exits non-zero before creating output for an empty dataset."""
+    cases_path = tmp_path / "empty.jsonl"
+    cases_path.write_text("", encoding="utf-8")
+    out_dir = tmp_path / "empty-results"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "codereviewbot.eval.cli",
+            "--cases",
+            str(cases_path),
+            "--out",
+            str(out_dir),
+            "--run-all",
+        ],
+    )
+
+    with pytest.raises(SystemExit) as error:
+        eval_cli.main()
+
+    assert error.value.code != 0
+    assert "No evaluation cases were loaded" in capsys.readouterr().err
+    assert not out_dir.exists()
