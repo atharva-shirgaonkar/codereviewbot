@@ -18,6 +18,7 @@ from ..usage import UsageTracker
 from .dataset import EvalCase
 from .judge import Judge, JudgeDecision, LLMJudge, RecordingJudge
 from .noise import LLMUsefulnessJudge, UsefulnessJudge, noise_summary
+from .report import results_table
 from .scoring import CaseScore, aggregate, score_case
 
 
@@ -41,15 +42,26 @@ def _case_filename(index: int, case_id: str) -> str:
     return f"case-{index:04d}-{safe_id}.json"
 
 
-def _write_json(path: Path, data: dict[str, Any], settings: Settings) -> None:
-    """Write JSON while removing configured credentials from stored text."""
-    content = json.dumps(data, indent=2, ensure_ascii=False)
+def _redact(content: str, settings: Settings) -> str:
+    """Remove configured credentials from saved text."""
     for secret in (settings.llm_api_key, settings.github_token):
         if secret is not None:
             value = secret.get_secret_value()
             if value:
                 content = content.replace(value, "[redacted]")
+    return content
+
+
+def _write_json(path: Path, data: dict[str, Any], settings: Settings) -> None:
+    """Write JSON while removing configured credentials from stored text."""
+    content = _redact(json.dumps(data, indent=2, ensure_ascii=False), settings)
     path.write_text(content + "\n", encoding="utf-8")
+
+
+def _progress(index: int, total: int, case_id: str, elapsed: float, skipped: bool = False) -> None:
+    """Print concise per-case progress without review content."""
+    status = "skipped (already complete)" if skipped else "finished"
+    print(f"[{index}/{total}] {case_id}: {status} in {elapsed:.2f}s")
 
 
 def run_eval(
@@ -59,6 +71,8 @@ def run_eval(
     out_dir: str | Path,
     max_steps: int = 8,
     usefulness_judge: UsefulnessJudge | None = None,
+    resume: bool = False,
+    score: bool = False,
 ) -> dict[str, Any]:
     """Run each case independently, recording errors and aggregate metrics."""
     output_dir = Path(out_dir)
@@ -73,8 +87,40 @@ def run_eval(
         "unmatched_useless": 0,
     }
     error_count = 0
+    score_records: list[dict[str, Any]] = []
 
     for index, case in enumerate(cases, start=1):
+        filename = _case_filename(index, case.case_id)
+        case_path = output_dir / filename
+        if resume and case_path.exists():
+            try:
+                saved = json.loads(case_path.read_text(encoding="utf-8"))
+                if saved.get("case_id") != case.case_id:
+                    raise ValueError
+                case_score = CaseScore(**saved["score"])
+                case_noise = saved["noise"]
+            except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+                raise ValueError(
+                    f"Cannot resume from invalid result file for case {case.case_id}."
+                ) from None
+            case_scores.append(case_score)
+            for key in noise_totals:
+                noise_totals[key] += int(case_noise[key])
+            error_text = saved.get("error")
+            if error_text:
+                error_count += 1
+            score_records.append(
+                {
+                    "case_id": case.case_id,
+                    "score": case_score.__dict__,
+                    "noise": case_noise,
+                    "judge_decisions": saved.get("judge_decisions", []),
+                    "error": error_text,
+                }
+            )
+            _progress(index, len(cases), case.case_id, 0.0, skipped=True)
+            continue
+
         tracker = UsageTracker(settings)
         started = time.perf_counter()
         review: ReviewResult | None = None
@@ -91,14 +137,14 @@ def run_eval(
                 tracker=tracker,
                 dry_run=True,
             )
-            elapsed = time.perf_counter() - started
+            review_elapsed = time.perf_counter() - started
             usage = tracker.summary()
             case_score = score_case(
                 review.comments,
                 case.issues,
                 case_judge,
                 cost_usd=usage["cost_usd"],
-                latency_seconds=elapsed,
+                latency_seconds=review_elapsed,
                 case_id=case.case_id,
             )
             case_noise = noise_summary(review.comments, case_judge.decisions, noise_judge)
@@ -145,9 +191,8 @@ def run_eval(
             if case_noise["total_comments"]
             else 0.0
         )
-        filename = _case_filename(index, case.case_id)
         _write_json(
-            output_dir / filename,
+            case_path,
             {
                 "case_id": case.case_id,
                 "repo": case.repo,
@@ -162,12 +207,24 @@ def run_eval(
             },
             settings,
         )
+        score_records.append(
+            {
+                "case_id": case.case_id,
+                "score": case_score.__dict__,
+                "noise": case_noise,
+                "judge_decisions": [asdict(decision) for decision in case_judge.decisions],
+                "error": error_text,
+            }
+        )
+        _progress(index, len(cases), case.case_id, time.perf_counter() - started)
 
     total_comments = noise_totals["total_comments"]
     total_useless = noise_totals["unmatched_useless"]
     run_summary: dict[str, Any] = {
         "run_timestamp": datetime.now(timezone.utc).isoformat(),
         "model": settings.llm_model,
+        "reviewer_model": settings.llm_model,
+        "judge_model": settings.llm_judge_model or settings.llm_model,
         "case_count": len(cases),
         "error_count": error_count,
         "command": list(sys.argv),
@@ -178,4 +235,20 @@ def run_eval(
         "aggregate": aggregate(case_scores),
     }
     _write_json(output_dir / "summary.json", run_summary, settings)
+    if score:
+        _write_json(
+            output_dir / "scores.json",
+            {
+                "reviewer_model": run_summary["reviewer_model"],
+                "judge_model": run_summary["judge_model"],
+                "case_count": len(cases),
+                "error_count": error_count,
+                "case_scores": score_records,
+                "aggregate": run_summary["aggregate"],
+                "noise": run_summary["noise"],
+            },
+            settings,
+        )
+        report = results_table(output_dir / "summary.json")
+        (output_dir / "report.md").write_text(_redact(report, settings) + "\n", encoding="utf-8")
     return run_summary
