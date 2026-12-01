@@ -85,6 +85,17 @@ def test_plain_final_answer() -> None:
     assert result.comments == []
 
 
+def test_run_review_reports_missing_summary_metadata() -> None:
+    """The loop exposes parser metadata without adding fields to ReviewResult."""
+    metadata: dict[str, bool] = {}
+    client = FakeLLMClient([_response('{"comments": []}')])
+
+    result = run_review("owner/project", 12, client, parse_metadata=metadata)
+
+    assert result.summary == ""
+    assert metadata["summary_was_missing"] is True
+
+
 def test_diff_prefetch_failure_stops_before_model_call(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -125,16 +136,16 @@ def test_wrong_repository_tool_call_is_rejected() -> None:
 
 def test_tool_error_is_passed_to_model(monkeypatch: pytest.MonkeyPatch) -> None:
     """Convert a tool exception to a short output item for the next turn."""
-    def fail_diff(repo: str, pr_number: int) -> str:
-        raise RuntimeError("diff unavailable")
+    def fail_file(repo: str, path: str, ref: str) -> str:
+        raise RuntimeError("file unavailable")
 
-    monkeypatch.setattr(loop.tools, "get_diff", fail_diff)
+    monkeypatch.setattr(loop.tools, "read_file", fail_file)
     client = FakeLLMClient(
         [
             _response(calls=[ToolCall(
                 id="call-1",
-                name="get_diff",
-                arguments={"repo": "owner/project", "pr_number": 12},
+                name="read_file",
+                arguments={"repo": "owner/project", "path": "a.py", "ref": "main"},
             )]),
             _response(_review_json()),
         ]
@@ -143,8 +154,7 @@ def test_tool_error_is_passed_to_model(monkeypatch: pytest.MonkeyPatch) -> None:
     run_review("owner/project", 12, client)
 
     assert json.loads(client.messages_received[1][3]["output"]) == {
-        "result": {"error": "diff unavailable"},
-        "note": "Already provided above.",
+        "error": "file unavailable"
     }
 
 
