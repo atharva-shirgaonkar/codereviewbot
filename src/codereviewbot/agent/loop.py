@@ -28,6 +28,8 @@ def _safe_prefetch_reason(error: Exception) -> str:
     if isinstance(error, tools.GitHubApiError):
         import re
 
+        status = re.search(r"HTTP (\d+)", str(error))
+        return f"GitHub API returned HTTP {status.group(1)}." if status else "GitHub API request failed."
 def _initial_messages(
     repo: str,
     pr_number: int,
