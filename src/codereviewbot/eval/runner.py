@@ -75,6 +75,8 @@ def run_eval(
     score: bool = False,
 ) -> dict[str, Any]:
     """Run each case independently, recording errors and aggregate metrics."""
+    if not cases:
+        raise ValueError("No evaluation cases were loaded; provide at least one case.")
     output_dir = Path(out_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     settings = get_settings()
@@ -87,6 +89,8 @@ def run_eval(
         "unmatched_useless": 0,
     }
     error_count = 0
+    zero_comment_count = 0
+    missing_summary_count = 0
     score_records: list[dict[str, Any]] = []
 
     for index, case in enumerate(cases, start=1):
@@ -99,11 +103,21 @@ def run_eval(
                     raise ValueError
                 case_score = CaseScore(**saved["score"])
                 case_noise = saved["noise"]
+                review_data = saved.get("review")
+                comment_count = saved.get(
+                    "comment_count",
+                    len(review_data.get("comments", [])) if isinstance(review_data, dict) else 0,
+                )
+                summary_was_missing = bool(saved.get("summary_was_missing", False))
             except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
                 raise ValueError(
                     f"Cannot resume from invalid result file for case {case.case_id}."
                 ) from None
             case_scores.append(case_score)
+            if isinstance(review_data, dict) and comment_count == 0:
+                zero_comment_count += 1
+            if summary_was_missing:
+                missing_summary_count += 1
             for key in noise_totals:
                 noise_totals[key] += int(case_noise[key])
             error_text = saved.get("error")
@@ -114,6 +128,8 @@ def run_eval(
                     "case_id": case.case_id,
                     "score": case_score.__dict__,
                     "noise": case_noise,
+                    "comment_count": comment_count,
+                    "summary_was_missing": summary_was_missing,
                     "judge_decisions": saved.get("judge_decisions", []),
                     "error": error_text,
                 }
@@ -128,6 +144,7 @@ def run_eval(
         case_judge = RecordingJudge(judge, case.case_id)
         case_score: CaseScore | None = None
         case_noise: dict[str, int | float] | None = None
+        parse_metadata = {"summary_was_missing": False}
         try:
             review = run_review(
                 case.repo,
@@ -136,6 +153,7 @@ def run_eval(
                 max_steps=max_steps,
                 tracker=tracker,
                 dry_run=True,
+                parse_metadata=parse_metadata,
             )
             review_elapsed = time.perf_counter() - started
             usage = tracker.summary()
@@ -184,6 +202,12 @@ def run_eval(
                 }
 
         case_scores.append(case_score)
+        comment_count = len(review.comments) if review is not None else 0
+        summary_was_missing = parse_metadata["summary_was_missing"]
+        if review is not None and comment_count == 0:
+            zero_comment_count += 1
+        if summary_was_missing:
+            missing_summary_count += 1
         for key in noise_totals:
             noise_totals[key] += int(case_noise[key])
         case_noise["noise_rate"] = (
@@ -199,6 +223,8 @@ def run_eval(
                 "pr_number": case.pr_number,
                 "language": case.language,
                 "review": review.model_dump(mode="json") if review is not None else None,
+                "comment_count": comment_count,
+                "summary_was_missing": summary_was_missing,
                 "score": case_score.__dict__,
                 "judge_decisions": [asdict(decision) for decision in case_judge.decisions],
                 "noise": case_noise,
@@ -212,6 +238,8 @@ def run_eval(
                 "case_id": case.case_id,
                 "score": case_score.__dict__,
                 "noise": case_noise,
+                "comment_count": comment_count,
+                "summary_was_missing": summary_was_missing,
                 "judge_decisions": [asdict(decision) for decision in case_judge.decisions],
                 "error": error_text,
             }
@@ -227,6 +255,10 @@ def run_eval(
         "judge_model": settings.llm_judge_model or settings.llm_model,
         "case_count": len(cases),
         "error_count": error_count,
+        "cases_run": len(cases),
+        "cases_errored": error_count,
+        "cases_with_zero_comments": zero_comment_count,
+        "cases_with_missing_summary": missing_summary_count,
         "command": list(sys.argv),
         "noise": {
             **noise_totals,
