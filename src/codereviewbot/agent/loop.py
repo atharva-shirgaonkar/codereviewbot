@@ -136,6 +136,7 @@ def run_review(
     max_steps: int = 8,
     tracker: UsageTracker | None = None,
     dry_run: bool = True,
+    parse_metadata: dict[str, bool] | None = None,
 ) -> ReviewResult:
     """Run a bounded review and return the validated findings."""
     if max_steps < 1:
@@ -146,14 +147,15 @@ def run_review(
         name="get_diff",
         arguments={"repo": repo, "pr_number": pr_number},
     )
+    if parse_metadata is not None:
+        parse_metadata["summary_was_missing"] = False
     try:
         prefetched_diff = tools.truncate_diff(tools.get_diff(repo, pr_number))
         cached_diff = json.dumps(prefetched_diff, ensure_ascii=False)
         diff_for_prompt = prefetched_diff
     except Exception as error:
-        message = " ".join(str(error).split())[:300] or "Tool failed."
-        cached_diff = json.dumps({"error": message}, ensure_ascii=False)
-        diff_for_prompt = f"Diff unavailable: {message}"
+        reason = _safe_prefetch_reason(error)
+        raise PrefetchError(f"Could not fetch the pull request diff: {reason}") from None
     tool_cache: dict[tuple[str, str], str] = {
         _cache_key(diff_call): cached_diff,
     }
@@ -173,7 +175,10 @@ def run_review(
             continue
 
         try:
-            return parse_review_json(response.content or "")
+            review, summary_was_missing = parse_review_json_ex(response.content or "")
+            if parse_metadata is not None:
+                parse_metadata["summary_was_missing"] = summary_was_missing
+            return review
         except ReviewParseError as error:
             parse_failures += 1
             logger.debug("Invalid model reply (first 500 characters): %s", (response.content or "")[:500])
