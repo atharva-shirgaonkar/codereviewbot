@@ -33,6 +33,10 @@ def _safe_prefetch_reason(error: Exception) -> str:
     if isinstance(error, tools.httpx.TimeoutException):
         return "GitHub request timed out."
     if isinstance(error, ValueError):
+        return " ".join(str(error).split())[:160] or "Invalid pull request details."
+    return f"{type(error).__name__} while requesting the diff."
+
+
 def _initial_messages(
     repo: str,
     pr_number: int,
