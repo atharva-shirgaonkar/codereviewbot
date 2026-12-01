@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from codereviewbot.models import ReviewParseError, parse_review_json
+from codereviewbot.models import ReviewParseError, parse_review_json, parse_review_json_ex
 
 
 VALID_REVIEW = (
@@ -98,6 +98,24 @@ def test_parse_bare_comment_list_and_missing_summary() -> None:
 
     assert result.summary == ""
     assert len(result.comments) == 1
+
+
+def test_parse_extended_reports_missing_summary() -> None:
+    """The extended parser reports the omitted summary without changing the model."""
+    review, summary_was_missing = parse_review_json_ex('{"comments": []}')
+
+    assert review.summary == ""
+    assert summary_was_missing is True
+
+
+def test_parse_extended_reports_present_summary() -> None:
+    """An explicitly supplied summary is reported as present."""
+    review, summary_was_missing = parse_review_json_ex(
+        '{"summary":"Checked.","comments":[]}'
+    )
+
+    assert review.summary == "Checked."
+    assert summary_was_missing is False
 
 
 def test_parse_unknown_severity_has_safe_machine_reason_and_details() -> None:
