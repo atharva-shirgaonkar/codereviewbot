@@ -38,6 +38,12 @@ class ReviewResult(BaseModel):
 
 def parse_review_json(text: str) -> ReviewResult:
     """Parse and normalize model review JSON without exposing invalid values."""
+    review, _ = parse_review_json_ex(text)
+    return review
+
+
+def parse_review_json_ex(text: str) -> tuple[ReviewResult, bool]:
+    """Parse review JSON and report whether the model omitted its summary."""
     source = text.strip()
     if source.startswith("```"):
         lines = source.splitlines()
@@ -51,9 +57,11 @@ def parse_review_json(text: str) -> ReviewResult:
         raise ReviewParseError("invalid_json") from None
 
     if isinstance(data, list):
+        summary_was_missing = True
         data = {"summary": "", "comments": data}
     elif isinstance(data, dict):
         data = dict(data)
+        summary_was_missing = "summary" not in data
         if "comments" not in data:
             for alias in ("findings", "issues"):
                 if alias in data:
@@ -63,7 +71,7 @@ def parse_review_json(text: str) -> ReviewResult:
         data["comments"] = _normalize_severity_values(data.get("comments"))
 
     try:
-        return ReviewResult.model_validate(data)
+        return ReviewResult.model_validate(data), summary_was_missing
     except ValidationError as error:
         details = tuple(
             f"{'.'.join(str(part) for part in item['loc'])} ({item['type']})"
