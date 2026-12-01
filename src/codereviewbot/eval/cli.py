@@ -36,6 +36,13 @@ def main() -> None:
     parser.add_argument("--language", help="Keep only cases for this language when converting")
     parser.add_argument("--out", help="Evaluation directory or converted JSONL output path")
     parser.add_argument("--limit", type=int, help="Evaluate at most N cases")
+    parser.add_argument("--resume", action="store_true", help="Skip cases with existing result JSON")
+    parser.add_argument("--score", action="store_true", help="Write scores.json and report.md")
+    parser.add_argument(
+        "--run-all",
+        action="store_true",
+        help="Run reviews, scoring, noise analysis, and write the report",
+    )
     parser.add_argument("--max-steps", type=int, default=8, help="Model turns per review")
     parser.add_argument("--seed", type=int, default=42, help="Hand-check sample seed")
     args = parser.parse_args()
@@ -84,14 +91,17 @@ def main() -> None:
     if args.limit is not None:
         cases = cases[: args.limit]
     settings = get_settings()
-    client = HttpLLMClient()
+    client = HttpLLMClient(model=settings.llm_model)
+    judge_client = HttpLLMClient(model=settings.llm_judge_model or settings.llm_model)
     summary = run_eval(
         cases,
         client,
-        LLMJudge(client),
+        LLMJudge(judge_client),
         args.out,
         max_steps=args.max_steps,
-        usefulness_judge=LLMUsefulnessJudge(client),
+        usefulness_judge=LLMUsefulnessJudge(judge_client),
+        resume=args.resume,
+        score=args.score or args.run_all,
     )
     metrics = summary["aggregate"]
     print("Metric                 Value")
@@ -106,6 +116,7 @@ def main() -> None:
     print(f"Mean cost (USD)        {cost_text}")
     print(f"Mean latency (seconds) {metrics['mean_latency_seconds']:.3f}")
     print(f"Model                  {settings.llm_model or 'not configured'}")
+    print(f"Judge model            {settings.llm_judge_model or settings.llm_model or 'not configured'}")
 
 
 if __name__ == "__main__":
