@@ -25,6 +25,10 @@ def test_report_formats_unknown_cost_and_optional_noise(tmp_path: Path) -> None:
             {
                 "run_timestamp": "2026-11-25T10:30:00+00:00",
                 "model": "fake-model",
+                "cases_run": 4,
+                "cases_errored": 1,
+                "cases_with_zero_comments": 2,
+                "cases_with_missing_summary": 1,
                 "command": ["python", "-m", "codereviewbot.eval.cli"],
                 "aggregate": {
                     "micro_precision": 0.8,
@@ -47,3 +51,26 @@ def test_report_formats_unknown_cost_and_optional_noise(tmp_path: Path) -> None:
     assert "| Model | fake-model |" in table
     assert "| Date | 2026-11-25 |" in table
     assert "codereviewbot.eval.cli" in table
+    assert "Warning: scores may not reflect model quality." in table
+    assert "| Cases run | 4 |" in table
+    assert "| Cases errored | 1 |" in table
+    assert "| Cases with zero comments | 2 |" in table
+    assert "| Cases with missing summary | 1 |" in table
+
+
+def test_report_warns_when_all_cases_have_zero_comments(tmp_path: Path) -> None:
+    """Warn if every reviewed case produced no comments."""
+    path = tmp_path / "summary.json"
+    path.write_text(
+        json.dumps(
+            {
+                "cases_run": 2,
+                "cases_errored": 0,
+                "cases_with_zero_comments": 2,
+                "aggregate": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert results_table(path).startswith("Warning: scores may not reflect model quality.")
