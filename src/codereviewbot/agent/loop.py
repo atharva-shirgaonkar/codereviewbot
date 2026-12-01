@@ -30,6 +30,9 @@ def _safe_prefetch_reason(error: Exception) -> str:
 
         status = re.search(r"HTTP (\d+)", str(error))
         return f"GitHub API returned HTTP {status.group(1)}." if status else "GitHub API request failed."
+    if isinstance(error, tools.httpx.TimeoutException):
+        return "GitHub request timed out."
+    if isinstance(error, ValueError):
 def _initial_messages(
     repo: str,
     pr_number: int,
