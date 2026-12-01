@@ -147,6 +147,46 @@ def test_github_token_is_loaded_as_secret(
     assert "test-only-token" not in repr(settings)
 
 
+@pytest.mark.parametrize("token", ["", " \t "])
+def test_empty_github_token_does_not_send_authorization(
+    monkeypatch: pytest.MonkeyPatch,
+    token: str,
+) -> None:
+    """Empty and whitespace-only configured tokens are omitted from requests."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(
+        tools,
+        "get_settings",
+        lambda: Settings(github_token=SecretStr(token)),
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert "Authorization" not in request.headers
+        return httpx.Response(200, text="diff")
+
+    with make_client(httpx.MockTransport(handler)) as client:
+        assert tools.get_diff("example/project", 7, client=client) == "diff"
+
+
+def test_github_token_is_stripped_before_sending(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Whitespace around a real token is removed from the authorization value."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(
+        tools,
+        "get_settings",
+        lambda: Settings(github_token=SecretStr("  mock-token \t")),
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["Authorization"] == "Bearer mock-token"
+        return httpx.Response(200, text="diff")
+
+    with make_client(httpx.MockTransport(handler)) as client:
+        assert tools.get_diff("example/project", 7, client=client) == "diff"
+
+
 def test_post_comment_raises_clear_error_on_404() -> None:
     """A rejected comment post reports the GitHub status clearly."""
     def handler(request: httpx.Request) -> httpx.Response:
