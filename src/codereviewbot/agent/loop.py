@@ -19,6 +19,12 @@ class StepLimitError(RuntimeError):
     """Raised when a review needs more model turns than allowed."""
 
 
+class PrefetchError(RuntimeError):
+    """Raised when the pull request diff cannot be loaded before review."""
+
+
+def _safe_prefetch_reason(error: Exception) -> str:
+    """Summarize common GitHub fetch failures without exposing request details."""
 def _initial_messages(
     repo: str,
     pr_number: int,
