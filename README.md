@@ -32,6 +32,18 @@ pytest -v
 
 Run a pull request review with `python -m codereviewbot.cli owner/repo 123`. Comments are dry-run by default; use `--post-comments` to enable posting. Run an evaluation with `python -m codereviewbot.eval.cli --cases data/cases.jsonl --out results/run1`.
 
+## Making your own cases
+
+Create a JSONL file with one case object per line. Each row uses `case_id`, `repo` (`owner/name`), `pr_number`, `language`, and an `issues` list. Each issue has a repository-relative `path`, its `line` in the new file version, and a concise `description` of the real problem. Label issues only when the pull request contains a demonstrable bug or regression; use the changed-file line where a review comment should point.
+
+Example row:
+
+```json
+{"case_id":"my-example-1","repo":"owner/project","pr_number":42,"language":"python","issues":[{"path":"src/example.py","line":18,"description":"The new branch returns before closing the file."}]}
+```
+
+Run the complete review, judge scoring, noise analysis, and report flow with `python -m codereviewbot.eval.cli --cases data/cases.jsonl --out results/run1 --run-all`. Add `--limit N` for a smaller run or `--resume` to skip case results already saved in that output directory. Set `LLM_JUDGE_MODEL` to use a separate judge model; by default it follows `LLM_MODEL`.
+
 ## Results
 
 No benchmark results yet.
