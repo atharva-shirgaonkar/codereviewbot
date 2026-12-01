@@ -13,6 +13,7 @@ class Settings(BaseModel):
     llm_api_key: SecretStr | None = None
     llm_base_url: str | None = None
     llm_model: str | None = None
+    llm_judge_model: str | None = None
     llm_api_style: str = "responses"
     llm_timeout_seconds: float | None = Field(default=None, gt=0)
     github_token: SecretStr | None = None
@@ -42,6 +43,7 @@ def get_settings() -> Settings:
         llm_api_key=os.getenv("LLM_API_KEY"),
         llm_base_url=os.getenv("LLM_BASE_URL"),
         llm_model=os.getenv("LLM_MODEL"),
+        llm_judge_model=os.getenv("LLM_JUDGE_MODEL") or os.getenv("LLM_MODEL"),
         llm_api_style=os.getenv("LLM_API_STYLE", "responses"),
         llm_timeout_seconds=os.getenv("LLM_TIMEOUT_SECONDS") or None,
         github_token=os.getenv("GITHUB_TOKEN"),
