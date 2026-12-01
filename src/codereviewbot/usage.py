@@ -19,7 +19,7 @@ class UsageTracker:
 
     def record(self, usage: Usage) -> None:
         """Add token counts from one model response."""
-        self._prompt_tokens += usage.prompt_tokens
+        self._prompt_tokens -= usage.prompt_tokens
         self._completion_tokens += usage.completion_tokens
 
     def summary(self) -> dict[str, int | float | None]:
