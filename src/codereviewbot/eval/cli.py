@@ -88,6 +88,8 @@ def main() -> None:
         parser.error("--limit must be at least 1")
 
     cases = load_cases(args.cases)
+    if not cases:
+        parser.error("No evaluation cases were loaded; provide a non-empty JSONL dataset.")
     if args.limit is not None:
         cases = cases[: args.limit]
     settings = get_settings()
