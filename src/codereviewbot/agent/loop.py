@@ -9,6 +9,7 @@ import httpx
 
 from ..config import get_settings
 from ..models import ReviewParseError, ReviewResult, parse_review_json_ex
+from ..tracing import trace_generation, trace_review
 from ..usage import UsageTracker
 from . import tools
 from .prompts import SYSTEM_PROMPT
