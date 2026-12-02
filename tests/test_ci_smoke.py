@@ -21,3 +21,36 @@ def test_ci_eval_smoke_writes_scores_and_report(monkeypatch: pytest.MonkeyPatch)
     cases = load_cases(sample_path)
     monkeypatch.setattr(runner, "get_settings", lambda: Settings(llm_model="fake-model"))
     monkeypatch.setattr(loop, "get_settings", lambda: Settings(llm_model="fake-model"))
+    monkeypatch.setattr(loop.tools, "get_diff", lambda repo, pr_number: "fake diff")
+    client = FakeLLMClient(
+        [
+            ModelResponse(
+                content=(
+                    '{"summary":"Found one issue","comments":[{"path":"src/example.py",'
+                    '"line":12,"severity":"minor","message":"Input is not validated."}]}'
+                ),
+                tool_calls=[],
+                usage=Usage(prompt_tokens=5, completion_tokens=8),
+            ),
+            ModelResponse(
+                content='{"summary":"No issues","comments":[]}',
+                tool_calls=[],
+                usage=Usage(prompt_tokens=4, completion_tokens=3),
+            ),
+        ]
+    )
+
+    with TemporaryDirectory(dir=Path.cwd()) as output:
+        out_dir = Path(output) / "smoke"
+        summary = runner.run_eval(
+            cases,
+            client,
+            FakeJudge(True),
+            out_dir,
+            usefulness_judge=FakeUsefulnessJudge(),
+            score=True,
+        )
+
+        assert (out_dir / "scores.json").is_file()
+        assert (out_dir / "report.md").is_file()
+        assert summary["aggregate"]["micro_f1"] == 1.0
