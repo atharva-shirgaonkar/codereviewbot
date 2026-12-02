@@ -238,3 +238,7 @@ def run_review(
             client,
             max_steps=max_steps,
             tracker=tracker,
+            dry_run=dry_run,
+            parse_metadata=parse_metadata,
+            trace_metadata=metadata,
+        )
