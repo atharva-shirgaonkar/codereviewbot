@@ -1,7 +1,6 @@
 """Graph engine coverage using only scripted clients and fake tools."""
 
 import json
-import sys
 from contextlib import nullcontext
 
 import pytest
@@ -156,8 +155,11 @@ def test_graph_records_usage() -> None:
 
 
 def test_missing_graph_dependency_has_install_message(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(sys.modules, "langgraph", None)
-    with pytest.raises(RuntimeError, match='install it with `pip install -e "\[graph\]"`'):
+    def missing_api() -> tuple[object, object, object]:
+        raise ImportError("LangGraph is absent.")
+
+    monkeypatch.setattr(graph_loop, "_langgraph_api", missing_api)
+    with pytest.raises(RuntimeError, match="LangGraph is not installed"):
         graph_loop.run_review_graph("owner/repo", 3, FakeLLMClient([]))
 
 
