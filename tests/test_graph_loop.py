@@ -1,6 +1,7 @@
 """Graph engine coverage using only scripted clients and fake tools."""
 
 import json
+import sys
 from contextlib import nullcontext
 
 import pytest
@@ -152,6 +153,12 @@ def test_graph_records_usage() -> None:
     )
     assert tracker.summary()["prompt_tokens"] == 3
     assert tracker.summary()["completion_tokens"] == 2
+
+
+def test_missing_graph_dependency_has_install_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "langgraph", None)
+    with pytest.raises(RuntimeError, match='install it with `pip install -e "\[graph\]"`'):
+        graph_loop.run_review_graph("owner/repo", 3, FakeLLMClient([]))
 
 
 def test_graph_and_loop_return_equal_results() -> None:
