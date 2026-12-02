@@ -84,3 +84,7 @@ def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
 
     try:
         yield observation
+    except BaseException as error:
+        try:
+            manager.__exit__(type(error), error, error.__traceback__)
+        except Exception as trace_error:
