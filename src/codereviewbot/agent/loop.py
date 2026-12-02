@@ -182,6 +182,8 @@ def _run_review_impl(
         if response.tool_calls:
             for call in response.tool_calls:
                 logger.info("Review step %d requested tool %s", step, call.name)
+                if trace_metadata is not None:
+                    trace_metadata.setdefault("tool_names", []).append(call.name)
             _append_tool_turn(messages, response.tool_calls, repo, dry_run, tool_cache)
             continue
 
