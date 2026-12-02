@@ -8,3 +8,6 @@ from typing import Any, Iterator
 from .config import Settings, get_settings
 
 
+logger = logging.getLogger(__name__)
+_client: Any = None
+_client_config: tuple[str, str, str | None] | None = None
