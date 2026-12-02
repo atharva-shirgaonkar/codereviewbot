@@ -18,6 +18,8 @@ class Settings(BaseModel):
     llm_timeout_seconds: float | None = Field(default=None, gt=0)
     github_token: SecretStr | None = None
     langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str | None = None
     llm_input_price_per_m: float | None = None
     llm_output_price_per_m: float | None = None
     log_level: str = "INFO"
