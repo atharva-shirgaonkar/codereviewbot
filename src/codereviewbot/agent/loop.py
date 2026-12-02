@@ -217,3 +217,8 @@ def run_review(
     pr_number: int,
     client: LLMClient,
     max_steps: int = 8,
+    tracker: UsageTracker | None = None,
+    dry_run: bool = True,
+    parse_metadata: dict[str, bool] | None = None,
+) -> ReviewResult:
+    """Trace a review safely, then run the existing review loop."""
