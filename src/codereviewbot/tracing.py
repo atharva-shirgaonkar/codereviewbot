@@ -30,3 +30,6 @@ def _get_client() -> Any | None:
     )
     if not public_key or not secret_key:
         return None
+
+    client_config = (public_key, secret_key, settings.langfuse_host)
+    if _client is not None and _client_config == client_config:
