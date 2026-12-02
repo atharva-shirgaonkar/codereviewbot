@@ -232,3 +232,6 @@ def run_review(
     if model_name:
         metadata["model_name"] = model_name
     with trace_review("pull-request-review", metadata):
+        return _run_review_impl(
+            repo,
+            pr_number,
