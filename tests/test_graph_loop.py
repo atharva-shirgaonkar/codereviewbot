@@ -1,6 +1,7 @@
 """Graph engine coverage using only scripted clients and fake tools."""
 
 import json
+from contextlib import nullcontext
 
 import pytest
 
@@ -34,18 +35,8 @@ def offline_graph(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep tools and tracing local for every graph test."""
     monkeypatch.setattr(loop.tools, "get_diff", lambda repo, pr_number: "fake diff")
     monkeypatch.setattr(graph_loop, "get_settings", lambda: Settings(llm_model="fake"))
-    monkeypatch.setattr(graph_loop, "trace_review", lambda *args, **kwargs: _noop_context())
-    monkeypatch.setattr(graph_loop, "trace_generation", lambda *args, **kwargs: _noop_context())
-
-
-class _noop_context:
-    """Tiny context manager used to disable optional tracing in tests."""
-
-    def __enter__(self) -> None:
-        return None
-
-    def __exit__(self, exc_type: object, exc: object, traceback: object) -> bool:
-        return False
+    monkeypatch.setattr(graph_loop, "trace_review", lambda *args, **kwargs: nullcontext())
+    monkeypatch.setattr(graph_loop, "trace_generation", lambda *args, **kwargs: nullcontext())
 
 
 def test_graph_tool_call_then_answer(monkeypatch: pytest.MonkeyPatch) -> None:
