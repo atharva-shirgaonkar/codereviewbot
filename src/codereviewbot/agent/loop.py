@@ -60,6 +60,27 @@ def _initial_messages(
     ]
 
 
+def initial_messages(repo: str, pr_number: int, diff: str) -> list[dict[str, Any]]:
+    """Build the initial prompt shared by the loop and graph engines."""
+    return _initial_messages(repo, pr_number, diff)
+
+
+def prefetch_diff(repo: str, pr_number: int) -> tuple[str, dict[tuple[str, str], str]]:
+    """Fetch and cache a PR diff, raising the same safe error as run_review."""
+    diff_call = ToolCall(
+        id="prefetch-diff",
+        name="get_diff",
+        arguments={"repo": repo, "pr_number": pr_number},
+    )
+    try:
+        diff = tools.truncate_diff(tools.get_diff(repo, pr_number))
+    except Exception as error:
+        reason = _safe_prefetch_reason(error)
+        raise PrefetchError(f"Could not fetch the pull request diff: {reason}") from None
+    cache = {_cache_key(diff_call): json.dumps(diff, ensure_ascii=False)}
+    return diff, cache
+
+
 def _run_tool(call: ToolCall, repo: str, dry_run: bool) -> Any:
     """Validate a requested tool and run it with the loop's safety settings."""
     arguments = dict(call.arguments)
@@ -80,6 +101,11 @@ def _cache_key(call: ToolCall) -> tuple[str, str]:
     """Return a stable cache key for a tool and its argument object."""
     arguments = json.dumps(call.arguments, sort_keys=True, separators=(",", ":"), default=str)
     return call.name, arguments
+
+
+def tool_cache_key(call: ToolCall) -> tuple[str, str]:
+    """Return the stable cache key shared by both review engines."""
+    return _cache_key(call)
 
 
 def _tool_output(
@@ -132,6 +158,17 @@ def _append_tool_turn(
         )
 
 
+def append_tool_turn(
+    messages: list[dict[str, Any]],
+    calls: list[ToolCall],
+    repo: str,
+    dry_run: bool,
+    cache: dict[tuple[str, str], str],
+) -> None:
+    """Append tool calls and cached, repo-checked outputs to shared history."""
+    _append_tool_turn(messages, calls, repo, dry_run, cache)
+
+
 def _run_review_impl(
     repo: str,
     pr_number: int,
@@ -146,24 +183,10 @@ def _run_review_impl(
     if max_steps < 1:
         raise ValueError("max_steps must be at least 1.")
 
-    diff_call = ToolCall(
-        id="prefetch-diff",
-        name="get_diff",
-        arguments={"repo": repo, "pr_number": pr_number},
-    )
     if parse_metadata is not None:
         parse_metadata["summary_was_missing"] = False
-    try:
-        prefetched_diff = tools.truncate_diff(tools.get_diff(repo, pr_number))
-        cached_diff = json.dumps(prefetched_diff, ensure_ascii=False)
-        diff_for_prompt = prefetched_diff
-    except Exception as error:
-        reason = _safe_prefetch_reason(error)
-        raise PrefetchError(f"Could not fetch the pull request diff: {reason}") from None
-    tool_cache: dict[tuple[str, str], str] = {
-        _cache_key(diff_call): cached_diff,
-    }
-    messages = _initial_messages(repo, pr_number, diff_for_prompt)
+    diff_for_prompt, tool_cache = prefetch_diff(repo, pr_number)
+    messages = initial_messages(repo, pr_number, diff_for_prompt)
     usage_tracker = tracker or UsageTracker()
     parse_failures = 0
 
