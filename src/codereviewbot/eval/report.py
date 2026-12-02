@@ -23,6 +23,7 @@ def results_table(summary_path: str | Path) -> str:
         ("Cases errored", summary.get("cases_errored", summary.get("error_count", "unknown"))),
         ("Cases with zero comments", summary.get("cases_with_zero_comments", "unknown")),
         ("Cases with missing summary", summary.get("cases_with_missing_summary", "unknown")),
+        ("Engine", summary.get("engine", "unknown")),
         ("Precision", aggregate.get("micro_precision", "unknown")),
         ("Recall", aggregate.get("micro_recall", "unknown")),
         ("F1", aggregate.get("micro_f1", "unknown")),
