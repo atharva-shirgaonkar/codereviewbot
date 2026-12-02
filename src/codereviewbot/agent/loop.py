@@ -173,6 +173,10 @@ def _run_review_impl(
         logger.info("Review step %d", step)
         usage_counts: dict[str, Any] = {}
         model_name = trace_metadata.get("model_name") if trace_metadata else None
+        with trace_generation(model_name, usage_counts):
+            response = client.chat(messages, TOOL_SCHEMAS)
+            usage_counts["prompt_tokens"] = response.usage.prompt_tokens
+            usage_counts["completion_tokens"] = response.usage.completion_tokens
         usage_tracker.record(response.usage)
 
         if response.tool_calls:
