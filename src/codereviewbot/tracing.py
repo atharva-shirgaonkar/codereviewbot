@@ -97,3 +97,7 @@ def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
             _warn(error)
 
 
+@contextmanager
+def trace_review(name: str, metadata: dict[str, Any]) -> Iterator[None]:
+    """Trace one review using only repository, PR, model, and progress metadata."""
+    try:
