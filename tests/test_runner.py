@@ -75,6 +75,7 @@ def test_runner_records_case_error_and_writes_summary(
     )
 
     assert summary["model"] == "fake-model"
+    assert summary["engine"] == "loop"
     assert summary["case_count"] == 2
     assert summary["error_count"] == 1
     assert summary["cases_run"] == 2
@@ -211,6 +212,33 @@ def test_runner_rejects_zero_cases_without_writing_report(tmp_path: Path) -> Non
         runner.run_eval([], FakeLLMClient([]), FakeJudge(), output_dir, score=True)
 
     assert not output_dir.exists()
+
+
+def test_runner_records_graph_engine_in_summary_and_report(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Persist the selected graph engine in summary data and its report table."""
+    monkeypatch.setattr(runner, "get_settings", lambda: Settings(llm_model="fake-model"))
+    monkeypatch.setattr(runner, "require_langgraph", lambda: None)
+
+    def fake_graph_review(*args: Any, **kwargs: Any) -> ReviewResult:
+        return ReviewResult(summary="No issue.", comments=[])
+
+    monkeypatch.setattr(runner, "run_review_graph", fake_graph_review)
+    output_dir = tmp_path / "graph-engine"
+    summary = runner.run_eval(
+        [_case("graph-case")],
+        FakeLLMClient([]),
+        FakeJudge(),
+        output_dir,
+        usefulness_judge=FakeUsefulnessJudge(),
+        score=True,
+        engine="graph",
+    )
+
+    report = (output_dir / "report.md").read_text(encoding="utf-8")
+    assert summary["engine"] == "graph"
+    assert "| Engine | graph |" in report
 
 
 def test_llm_judge_uses_fake_client_without_tools() -> None:
