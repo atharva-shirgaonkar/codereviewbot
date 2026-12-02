@@ -67,3 +67,6 @@ def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
         allowed["latency_seconds"] = float(latency)
     tool_names = metadata.get("tool_names")
     if isinstance(tool_names, list) and all(isinstance(name, str) for name in tool_names):
+        allowed["tool_names"] = list(tool_names)
+    return allowed
+
