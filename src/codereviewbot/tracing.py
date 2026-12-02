@@ -42,3 +42,6 @@ def _get_client() -> Any | None:
         _client = Langfuse(
             public_key=public_key,
             secret_key=secret_key,
+            base_url=settings.langfuse_host,
+        )
+    except Exception as error:
