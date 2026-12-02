@@ -51,3 +51,6 @@ def _get_client() -> Any | None:
     return _client
 
 
+def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
+    """Keep only explicitly approved, non-content trace metadata."""
+    allowed: dict[str, Any] = {}
