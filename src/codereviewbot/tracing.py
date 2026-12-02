@@ -70,3 +70,6 @@ def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
         allowed["tool_names"] = list(tool_names)
     return allowed
 
+
+@contextmanager
+def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
