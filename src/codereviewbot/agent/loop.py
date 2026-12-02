@@ -225,3 +225,8 @@ def run_review(
     model_name = getattr(client, "_model", None)
     if not isinstance(model_name, str):
         try:
+            model_name = get_settings().llm_model
+        except Exception:
+            model_name = None
+    metadata: dict[str, Any] = {"repo": repo, "pr_number": pr_number}
+    if model_name:
