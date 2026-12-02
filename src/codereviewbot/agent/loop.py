@@ -222,3 +222,6 @@ def run_review(
     parse_metadata: dict[str, bool] | None = None,
 ) -> ReviewResult:
     """Trace a review safely, then run the existing review loop."""
+    model_name = getattr(client, "_model", None)
+    if not isinstance(model_name, str):
+        try:
