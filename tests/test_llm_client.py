@@ -486,6 +486,7 @@ def test_timeout_environment_override(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM_API_KEY", "test-only-key")
     monkeypatch.setenv("LLM_BASE_URL", "http://localhost:11434/v1")
     monkeypatch.setenv("LLM_MODEL", "local-model")
+    monkeypatch.setenv("LLM_API_STYLE", "responses")
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "47.5")
     monkeypatch.setattr(llm_client, "get_settings", config.get_settings)
 
