@@ -171,7 +171,8 @@ def _run_review_impl(
         if trace_metadata is not None:
             trace_metadata["step_number"] = step
         logger.info("Review step %d", step)
-        response = client.chat(messages, TOOL_SCHEMAS)
+        usage_counts: dict[str, Any] = {}
+        model_name = trace_metadata.get("model_name") if trace_metadata else None
         usage_tracker.record(response.usage)
 
         if response.tool_calls:
