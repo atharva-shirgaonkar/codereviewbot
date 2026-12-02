@@ -36,3 +36,7 @@ def _get_client() -> Any | None:
         return _client
     try:
         from langfuse import Langfuse
+    except ImportError:
+        return None
+    try:
+        _client = Langfuse(
