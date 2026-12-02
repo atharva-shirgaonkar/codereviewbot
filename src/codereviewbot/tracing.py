@@ -73,3 +73,6 @@ def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
 
 @contextmanager
 def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
+    """Open an SDK observation while isolating every tracing failure."""
+    try:
+        manager = client.start_as_current_observation(**arguments)
