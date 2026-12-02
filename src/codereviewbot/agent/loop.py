@@ -140,6 +140,7 @@ def _run_review_impl(
     tracker: UsageTracker | None = None,
     dry_run: bool = True,
     parse_metadata: dict[str, bool] | None = None,
+    trace_metadata: dict[str, Any] | None = None,
 ) -> ReviewResult:
     """Run a bounded review and return the validated findings."""
     if max_steps < 1:
@@ -167,6 +168,8 @@ def _run_review_impl(
     parse_failures = 0
 
     for step in range(1, max_steps + 1):
+        if trace_metadata is not None:
+            trace_metadata["step_number"] = step
         logger.info("Review step %d", step)
         response = client.chat(messages, TOOL_SCHEMAS)
         usage_tracker.record(response.usage)
