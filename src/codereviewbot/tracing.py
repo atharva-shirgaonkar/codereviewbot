@@ -57,3 +57,6 @@ def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     for name in ("repo", "model_name"):
         value = metadata.get(name)
         if isinstance(value, str):
+            allowed[name] = value
+    for name in ("pr_number", "step_number"):
+        value = metadata.get(name)
