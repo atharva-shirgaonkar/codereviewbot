@@ -23,3 +23,6 @@ def _get_client() -> Any | None:
     global _client, _client_config
     settings = get_settings()
     public_key = settings.langfuse_public_key
+    secret_key = (
+        settings.langfuse_secret_key.get_secret_value()
+        if settings.langfuse_secret_key is not None
