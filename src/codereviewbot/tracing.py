@@ -45,3 +45,6 @@ def _get_client() -> Any | None:
             base_url=settings.langfuse_host,
         )
     except Exception as error:
+        _warn(error)
+        return None
+    _client_config = client_config
