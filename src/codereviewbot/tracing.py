@@ -124,3 +124,16 @@ def trace_review(name: str, metadata: dict[str, Any]) -> Iterator[None]:
                 try:
                     observation.update(metadata=_allowed_metadata(metadata))
                 except Exception as error:
+                    _warn(error)
+
+
+@contextmanager
+def trace_generation(model: str | None, usage: dict[str, Any]) -> Iterator[None]:
+    """Trace a model call with only its model name and token counts."""
+    try:
+        client = _get_client()
+    except Exception as error:
+        _warn(error)
+        client = None
+    if client is None or not model:
+        yield
