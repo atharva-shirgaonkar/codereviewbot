@@ -48,3 +48,6 @@ def _get_client() -> Any | None:
         _warn(error)
         return None
     _client_config = client_config
+    return _client
+
+
