@@ -58,6 +58,8 @@ def test_run_all_cli_writes_scores_and_report(
         )
 
     monkeypatch.setattr(runner, "run_review", fake_review)
+    monkeypatch.setattr(runner, "run_review_graph", fake_review)
+    monkeypatch.setattr(runner, "require_langgraph", lambda: None)
     cases_path = tmp_path / "cases.jsonl"
     cases_path.write_text(
         EvalCase(
@@ -83,6 +85,8 @@ def test_run_all_cli_writes_scores_and_report(
             "--out",
             str(out_dir),
             "--run-all",
+            "--engine",
+            "graph",
         ],
     )
 
@@ -94,6 +98,8 @@ def test_run_all_cli_writes_scores_and_report(
     summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
     assert summary["reviewer_model"] == "reviewer-model"
     assert summary["judge_model"] == "judge-model"
+    assert summary["engine"] == "graph"
+    assert "| Engine | graph |" in (out_dir / "report.md").read_text(encoding="utf-8")
     assert "judge-model" not in cases_path.read_text(encoding="utf-8")
 
 
