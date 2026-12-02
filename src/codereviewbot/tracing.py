@@ -33,3 +33,6 @@ def _get_client() -> Any | None:
 
     client_config = (public_key, secret_key, settings.langfuse_host)
     if _client is not None and _client_config == client_config:
+        return _client
+    try:
+        from langfuse import Langfuse
