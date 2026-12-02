@@ -15,6 +15,19 @@ from codereviewbot.config import Settings
 
 
 def test_empty_langfuse_environment_values_become_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    from codereviewbot import config
+
+    monkeypatch.setattr(config, "load_dotenv", lambda: False)
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "  ")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "")
+    monkeypatch.setenv("LANGFUSE_HOST", " ")
+
+    settings = config.get_settings()
+
+    assert settings.langfuse_public_key is None
+    assert settings.langfuse_secret_key is None
+    assert settings.langfuse_host is None
+
 
 def test_tracing_is_noop_without_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(tracing, "get_settings", lambda: Settings())
