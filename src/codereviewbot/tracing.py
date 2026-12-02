@@ -137,3 +137,24 @@ def trace_generation(model: str | None, usage: dict[str, Any]) -> Iterator[None]
         client = None
     if client is None or not model:
         yield
+        return
+
+    with _observation(
+        client,
+        as_type="generation",
+        name="model-call",
+        model=model,
+    ) as observation:
+        try:
+            yield
+        finally:
+            counts = {
+                key: usage[key]
+                for key in ("prompt_tokens", "completion_tokens")
+                if isinstance(usage.get(key), int)
+            }
+            if observation is not None and counts:
+                try:
+                    observation.update(usage_details=counts)
+                except Exception as error:
+                    _warn(error)
