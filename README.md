@@ -52,6 +52,14 @@ No benchmark results yet.
 |---|---|---|---|---|---|---|---|---|
 | | | | | | | | | |
 
+## Loop vs LangGraph
+
+Install the optional graph engine with `pip install -e ".[graph]"` and compare both engines on the same evaluation cases using `--engine loop` or `--engine graph`.
+
+| Engine | Model | Precision | Recall | F1 | Cost | Latency | Date | Command |
+|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | |
+
 ## What it misses
 
 Not evaluated yet. This section will describe known limitations after benchmark results are available.
