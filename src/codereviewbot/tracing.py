@@ -92,3 +92,8 @@ def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
         raise
     else:
         try:
+            manager.__exit__(None, None, None)
+        except Exception as error:
+            _warn(error)
+
+
