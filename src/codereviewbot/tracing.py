@@ -114,3 +114,13 @@ def trace_review(name: str, metadata: dict[str, Any]) -> Iterator[None]:
         client,
         as_type="span",
         name=name,
+        metadata=_allowed_metadata(metadata),
+    ) as observation:
+        try:
+            yield
+        finally:
+            metadata["latency_seconds"] = perf_counter() - started
+            if observation is not None:
+                try:
+                    observation.update(metadata=_allowed_metadata(metadata))
+                except Exception as error:
