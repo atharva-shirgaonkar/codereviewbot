@@ -44,6 +44,12 @@ def main() -> None:
         help="Run reviews, scoring, noise analysis, and write the report",
     )
     parser.add_argument("--max-steps", type=int, default=8, help="Model turns per review")
+    parser.add_argument(
+        "--engine",
+        choices=("loop", "graph"),
+        default="loop",
+        help="Review implementation to evaluate",
+    )
     parser.add_argument("--seed", type=int, default=42, help="Hand-check sample seed")
     args = parser.parse_args()
 
@@ -104,6 +110,7 @@ def main() -> None:
         usefulness_judge=LLMUsefulnessJudge(judge_client),
         resume=args.resume,
         score=args.score or args.run_all,
+        engine=args.engine,
     )
     metrics = summary["aggregate"]
     print("Metric                 Value")
@@ -119,6 +126,7 @@ def main() -> None:
     print(f"Mean latency (seconds) {metrics['mean_latency_seconds']:.3f}")
     print(f"Model                  {settings.llm_model or 'not configured'}")
     print(f"Judge model            {settings.llm_judge_model or settings.llm_model or 'not configured'}")
+    print(f"Engine                 {args.engine}")
 
 
 if __name__ == "__main__":
