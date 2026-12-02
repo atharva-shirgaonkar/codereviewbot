@@ -20,3 +20,6 @@ def _warn(error: Exception) -> None:
 
 def _get_client() -> Any | None:
     """Return a cached client only when both credentials are configured."""
+    global _client, _client_config
+    settings = get_settings()
+    public_key = settings.langfuse_public_key
