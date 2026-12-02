@@ -15,3 +15,8 @@ _client_config: tuple[str, str, str | None] | None = None
 
 def _warn(error: Exception) -> None:
     """Log only the exception type so tracing failures cannot leak data."""
+    logger.warning("Langfuse tracing failed (%s); continuing without tracing.", type(error).__name__)
+
+
+def _get_client() -> Any | None:
+    """Return a cached client only when both credentials are configured."""
