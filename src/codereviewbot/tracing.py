@@ -40,3 +40,5 @@ def _get_client() -> Any | None:
         return None
     try:
         _client = Langfuse(
+            public_key=public_key,
+            secret_key=secret_key,
