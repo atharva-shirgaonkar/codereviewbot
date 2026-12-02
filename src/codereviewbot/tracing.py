@@ -60,3 +60,6 @@ def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
             allowed[name] = value
     for name in ("pr_number", "step_number"):
         value = metadata.get(name)
+        if isinstance(value, int):
+            allowed[name] = value
+    latency = metadata.get("latency_seconds")
