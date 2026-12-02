@@ -26,3 +26,7 @@ def _get_client() -> Any | None:
     secret_key = (
         settings.langfuse_secret_key.get_secret_value()
         if settings.langfuse_secret_key is not None
+        else ""
+    )
+    if not public_key or not secret_key:
+        return None
