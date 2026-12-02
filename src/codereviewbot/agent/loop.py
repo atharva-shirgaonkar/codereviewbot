@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx
 
+from ..config import get_settings
 from ..models import ReviewParseError, ReviewResult, parse_review_json_ex
 from ..usage import UsageTracker
 from . import tools
