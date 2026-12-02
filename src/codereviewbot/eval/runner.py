@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from ..agent.loop import run_review
+from ..agent.graph_loop import require_langgraph, run_review_graph
 from ..agent.types import LLMClient
 from ..config import Settings, get_settings
 from ..models import ReviewResult
@@ -73,10 +74,16 @@ def run_eval(
     usefulness_judge: UsefulnessJudge | None = None,
     resume: bool = False,
     score: bool = False,
+    engine: str = "loop",
 ) -> dict[str, Any]:
     """Run each case independently, recording errors and aggregate metrics."""
     if not cases:
         raise ValueError("No evaluation cases were loaded; provide at least one case.")
+    if engine not in {"loop", "graph"}:
+        raise ValueError("engine must be 'loop' or 'graph'.")
+    if engine == "graph":
+        require_langgraph()
+    review_runner = run_review if engine == "loop" else run_review_graph
     output_dir = Path(out_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     settings = get_settings()
@@ -146,7 +153,7 @@ def run_eval(
         case_noise: dict[str, int | float] | None = None
         parse_metadata = {"summary_was_missing": False}
         try:
-            review = run_review(
+            review = review_runner(
                 case.repo,
                 case.pr_number,
                 client,
@@ -251,6 +258,7 @@ def run_eval(
     run_summary: dict[str, Any] = {
         "run_timestamp": datetime.now(timezone.utc).isoformat(),
         "model": settings.llm_model,
+        "engine": engine,
         "reviewer_model": settings.llm_model,
         "judge_model": settings.llm_judge_model or settings.llm_model,
         "case_count": len(cases),
