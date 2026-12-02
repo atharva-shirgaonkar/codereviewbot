@@ -54,3 +54,6 @@ def _get_client() -> Any | None:
 def _allowed_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     """Keep only explicitly approved, non-content trace metadata."""
     allowed: dict[str, Any] = {}
+    for name in ("repo", "model_name"):
+        value = metadata.get(name)
+        if isinstance(value, str):
