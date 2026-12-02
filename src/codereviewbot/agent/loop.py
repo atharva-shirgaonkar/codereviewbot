@@ -230,3 +230,5 @@ def run_review(
             model_name = None
     metadata: dict[str, Any] = {"repo": repo, "pr_number": pr_number}
     if model_name:
+        metadata["model_name"] = model_name
+    with trace_review("pull-request-review", metadata):
