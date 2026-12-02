@@ -76,3 +76,8 @@ def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
     """Open an SDK observation while isolating every tracing failure."""
     try:
         manager = client.start_as_current_observation(**arguments)
+        observation = manager.__enter__()
+    except Exception as error:
+        _warn(error)
+        yield None
+        return
