@@ -81,3 +81,6 @@ def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
         _warn(error)
         yield None
         return
+
+    try:
+        yield observation
