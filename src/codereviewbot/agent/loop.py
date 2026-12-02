@@ -132,7 +132,7 @@ def _append_tool_turn(
         )
 
 
-def run_review(
+def _run_review_impl(
     repo: str,
     pr_number: int,
     client: LLMClient,
