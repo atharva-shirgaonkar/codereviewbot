@@ -101,3 +101,16 @@ def _observation(client: Any, **arguments: Any) -> Iterator[Any | None]:
 def trace_review(name: str, metadata: dict[str, Any]) -> Iterator[None]:
     """Trace one review using only repository, PR, model, and progress metadata."""
     try:
+        client = _get_client()
+    except Exception as error:
+        _warn(error)
+        client = None
+    if client is None:
+        yield
+        return
+
+    started = perf_counter()
+    with _observation(
+        client,
+        as_type="span",
+        name=name,
