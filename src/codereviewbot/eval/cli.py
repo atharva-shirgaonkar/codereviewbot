@@ -12,6 +12,7 @@ from .handcheck import agreement, export_handcheck
 from .judge import LLMJudge
 from .noise import LLMUsefulnessJudge
 from .report import results_table
+from .readme_table import update_readme_results
 from .runner import run_eval
 
 
@@ -28,6 +29,12 @@ def main() -> None:
     modes.add_argument("--convert", metavar="SOURCE", help="Convert a CSV or JSON export to cases JSONL")
     modes.add_argument("--handcheck-score", metavar="CSV", help="Score completed hand-check labels")
     modes.add_argument("--report", metavar="SUMMARY_JSON", help="Render a saved run summary")
+    modes.add_argument(
+        "--update-readme",
+        nargs="+",
+        metavar="RUN_DIR",
+        help="Update README results from one or more saved run directories",
+    )
     parser.add_argument("--cases", help="Path to the JSONL case dataset")
     parser.add_argument(
         "--mapping",
@@ -52,6 +59,14 @@ def main() -> None:
     )
     parser.add_argument("--seed", type=int, default=42, help="Hand-check sample seed")
     args = parser.parse_args()
+
+    if args.update_readme:
+        try:
+            update_readme_results(Path("README.md"), [Path(path) for path in args.update_readme])
+        except ValueError as error:
+            parser.error(str(error))
+        print("Updated README results from saved runs.")
+        return
 
     if args.convert:
         if not args.mapping or not args.out:
