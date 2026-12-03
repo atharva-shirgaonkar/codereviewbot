@@ -60,6 +60,10 @@ Install the optional graph engine with `pip install -e ".[graph]"` and compare b
 |---|---|---|---|---|---|---|---|---|
 | | | | | | | | | |
 
+## Webhook
+
+Install the optional server dependencies with `pip install -e ".[server]"`. Set `GITHUB_WEBHOOK_SECRET` for signature checks and `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` for reviews. `GITHUB_TOKEN` is optional for GitHub API rate limits. Start the server in PowerShell with `uvicorn codereviewbot.server.app:app --host 127.0.0.1 --port 8000`. For local GitHub testing, expose port 8000 with a tunnel such as `ngrok http 8000` and set the GitHub webhook URL to the tunnel address ending in `/webhook`. Comment posting is off by default; set `WEBHOOK_POST_COMMENTS=true` to enable it.
+
 ## What it misses
 
 Not evaluated yet. This section will describe known limitations after benchmark results are available.
