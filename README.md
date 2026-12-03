@@ -46,11 +46,15 @@ Run the complete review, judge scoring, noise analysis, and report flow with `py
 
 ## Results
 
+<!-- RESULTS:START -->
 No benchmark results yet.
 
 | Precision | Recall | F1 | Noise rate | Cost per PR | Latency | Model | Date | Command |
 |---|---|---|---|---|---|---|---|---|
 | | | | | | | | | |
+<!-- RESULTS:END -->
+
+Populate the table from saved evaluation runs with `python -m codereviewbot.eval.cli --update-readme results/run1`.
 
 ## Loop vs LangGraph
 
@@ -63,6 +67,17 @@ Install the optional graph engine with `pip install -e ".[graph]"` and compare b
 ## Webhook
 
 Install the optional server dependencies with `pip install -e ".[server]"`. Set `GITHUB_WEBHOOK_SECRET` for signature checks and `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` for reviews. `GITHUB_TOKEN` is optional for GitHub API rate limits. Start the server in PowerShell with `uvicorn codereviewbot.server.app:app --host 127.0.0.1 --port 8000`. For local GitHub testing, expose port 8000 with a tunnel such as `ngrok http 8000` and set the GitHub webhook URL to the tunnel address ending in `/webhook`. Comment posting is off by default; set `WEBHOOK_POST_COMMENTS=true` to enable it.
+
+## Deploy
+
+Build and start the webhook container with `docker compose up --build`. Docker Compose reads credentials from the local `.env` file; no secrets are included in the image.
+
+## Limitations
+
+- The current evaluation set is small and hand-made.
+- Local model runs use a small model.
+- The LLM judge has been hand-checked on N decisions (N to be filled in after hand-checking).
+- Reviews run in-process; there is no queue.
 
 ## What it misses
 
