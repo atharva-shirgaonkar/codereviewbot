@@ -52,3 +52,27 @@ def _headers(
         "X-GitHub-Delivery": delivery,
     }
 
+
+def test_health_endpoint(client: TestClient) -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_invalid_signature_is_unauthorized(client: TestClient) -> None:
+    body = _payload()
+    response = client.post(
+        "/webhook",
+        content=body,
+        headers=_headers(body, signature="sha256=" + "0" * 64),
+    )
+    assert response.status_code == 401
+
+
+def test_missing_signature_header_is_unauthorized(client: TestClient) -> None:
+    body = _payload()
+    headers = _headers(body)
+    del headers["X-Hub-Signature-256"]
+    response = client.post("/webhook", content=body, headers=headers)
+    assert response.status_code == 401
+
