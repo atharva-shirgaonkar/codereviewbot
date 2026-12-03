@@ -76,3 +76,24 @@ def test_missing_signature_header_is_unauthorized(client: TestClient) -> None:
     response = client.post("/webhook", content=body, headers=headers)
     assert response.status_code == 401
 
+
+def test_tampered_body_is_unauthorized(client: TestClient) -> None:
+    original = _payload()
+    changed = original.replace(b"owner/project", b"other/project")
+    response = client.post("/webhook", content=changed, headers=_headers(original))
+    assert response.status_code == 401
+
+
+def test_other_event_is_ignored(client: TestClient) -> None:
+    body = _payload()
+    response = client.post("/webhook", content=body, headers=_headers(body, event="push"))
+    assert response.status_code == 200
+    assert response.json() == {"status": "ignored"}
+
+
+def test_unsupported_pull_request_action_is_ignored(client: TestClient) -> None:
+    body = _payload("closed")
+    response = client.post("/webhook", content=body, headers=_headers(body))
+    assert response.status_code == 200
+    assert response.json() == {"status": "ignored"}
+
