@@ -17,6 +17,8 @@ class Settings(BaseModel):
     llm_api_style: str = "responses"
     llm_timeout_seconds: float | None = Field(default=None, gt=0)
     github_token: SecretStr | None = None
+    github_webhook_secret: SecretStr | None = None
+    webhook_post_comments: bool = False
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str | None = None
@@ -50,6 +52,8 @@ def get_settings() -> Settings:
         llm_api_style=os.getenv("LLM_API_STYLE", "responses"),
         llm_timeout_seconds=os.getenv("LLM_TIMEOUT_SECONDS") or None,
         github_token=(os.getenv("GITHUB_TOKEN") or "").strip() or None,
+        github_webhook_secret=(os.getenv("GITHUB_WEBHOOK_SECRET") or "").strip() or None,
+        webhook_post_comments=os.getenv("WEBHOOK_POST_COMMENTS") or "false",
         langfuse_public_key=(os.getenv("LANGFUSE_PUBLIC_KEY") or "").strip() or None,
         langfuse_secret_key=(os.getenv("LANGFUSE_SECRET_KEY") or "").strip() or None,
         langfuse_host=(os.getenv("LANGFUSE_HOST") or "").strip() or None,
