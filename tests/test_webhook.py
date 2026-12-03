@@ -120,3 +120,21 @@ def test_duplicate_delivery_does_not_queue_review(
     assert second.json() == {"status": "duplicate"}
     assert calls == [("owner/project", 42, True)]
 
+
+def test_accepted_event_uses_verified_payload_and_dry_run(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[str, int, bool]] = []
+    monkeypatch.setattr(webhook_app, "HttpLLMClient", lambda: object())
+    monkeypatch.setattr(
+        webhook_app,
+        "run_review",
+        lambda repo, pr_number, client, dry_run: calls.append((repo, pr_number, dry_run)),
+    )
+    body = _payload("synchronize")
+
+    response = client.post("/webhook", content=body, headers=_headers(body))
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "accepted"}
+    assert calls == [("owner/project", 42, True)]
