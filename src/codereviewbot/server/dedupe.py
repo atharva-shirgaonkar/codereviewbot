@@ -11,3 +11,13 @@ class DeliveryStore(Protocol):
         """Return true when an ID is already present; otherwise store it."""
         ...
 
+
+class InMemoryDeliveryStore:
+    """Small bounded store for development; Redis should replace it in production."""
+
+    def __init__(self, max_size: int = 1000) -> None:
+        if max_size < 1:
+            raise ValueError("max_size must be at least 1.")
+        self._delivery_ids: OrderedDict[str, None] = OrderedDict()
+        self._max_size = max_size
+
