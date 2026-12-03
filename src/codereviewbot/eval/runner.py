@@ -229,6 +229,7 @@ def run_eval(
                 "repo": case.repo,
                 "pr_number": case.pr_number,
                 "language": case.language,
+                "issues": [issue.model_dump(mode="json") for issue in case.issues],
                 "review": review.model_dump(mode="json") if review is not None else None,
                 "comment_count": comment_count,
                 "summary_was_missing": summary_was_missing,
