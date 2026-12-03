@@ -21,3 +21,11 @@ class InMemoryDeliveryStore:
         self._delivery_ids: OrderedDict[str, None] = OrderedDict()
         self._max_size = max_size
 
+    def seen_or_add(self, delivery_id: str) -> bool:
+        """Remember new IDs and evict the oldest entry when the store is full."""
+        if delivery_id in self._delivery_ids:
+            return True
+        self._delivery_ids[delivery_id] = None
+        if len(self._delivery_ids) > self._max_size:
+            self._delivery_ids.popitem(last=False)
+        return False
