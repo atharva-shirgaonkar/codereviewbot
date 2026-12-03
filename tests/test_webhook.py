@@ -138,3 +138,23 @@ def test_accepted_event_uses_verified_payload_and_dry_run(
     assert response.status_code == 200
     assert response.json() == {"status": "accepted"}
     assert calls == [("owner/project", 42, True)]
+
+
+def test_missing_webhook_secret_returns_server_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(webhook_app, "get_settings", lambda: Settings())
+    monkeypatch.setattr(webhook_app, "delivery_store", InMemoryDeliveryStore())
+    with TestClient(webhook_app.app) as test_client:
+        response = test_client.post("/webhook", content=_payload(), headers={})
+    assert response.status_code == 500
+    assert "not configured" in response.json()["detail"]
+
+
+def test_config_reads_webhook_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "load_dotenv", lambda: False)
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", " test-secret ")
+    monkeypatch.setenv("WEBHOOK_POST_COMMENTS", "true")
+
+    settings = config.get_settings()
+
+    assert settings.github_webhook_secret == SecretStr("test-secret")
+    assert settings.webhook_post_comments is True
