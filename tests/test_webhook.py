@@ -97,3 +97,26 @@ def test_unsupported_pull_request_action_is_ignored(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ignored"}
 
+
+def test_duplicate_delivery_does_not_queue_review(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[str, int, bool]] = []
+    monkeypatch.setattr(webhook_app, "HttpLLMClient", lambda: object())
+    monkeypatch.setattr(
+        webhook_app,
+        "run_review",
+        lambda repo, pr_number, client, dry_run: calls.append((repo, pr_number, dry_run)),
+    )
+    body = _payload()
+    headers = _headers(body)
+
+    first = client.post("/webhook", content=body, headers=headers)
+    second = client.post("/webhook", content=body, headers=headers)
+
+    assert first.status_code == 200
+    assert first.json() == {"status": "accepted"}
+    assert second.status_code == 200
+    assert second.json() == {"status": "duplicate"}
+    assert calls == [("owner/project", 42, True)]
+
