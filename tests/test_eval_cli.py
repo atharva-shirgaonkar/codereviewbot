@@ -131,3 +131,24 @@ def test_empty_dataset_exits_with_clear_message(
     assert error.value.code != 0
     assert "No evaluation cases were loaded" in capsys.readouterr().err
     assert not out_dir.exists()
+
+
+def test_update_readme_cli_uses_supplied_run_directories(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Forward CLI run paths to the README updater without starting an eval."""
+    calls: list[tuple[Path, list[Path]]] = []
+    monkeypatch.setattr(
+        eval_cli,
+        "update_readme_results",
+        lambda readme, run_dirs: calls.append((readme, run_dirs)),
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["codereviewbot.eval.cli", "--update-readme", "results/run-a", "results/run-b"],
+    )
+
+    eval_cli.main()
+
+    assert calls == [(Path("README.md"), [Path("results/run-a"), Path("results/run-b")])]
