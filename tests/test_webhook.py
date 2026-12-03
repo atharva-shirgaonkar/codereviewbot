@@ -158,3 +158,14 @@ def test_config_reads_webhook_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert settings.github_webhook_secret == SecretStr("test-secret")
     assert settings.webhook_post_comments is True
+
+
+def test_webhook_post_comments_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "load_dotenv", lambda: False)
+    monkeypatch.delenv("GITHUB_WEBHOOK_SECRET", raising=False)
+    monkeypatch.delenv("WEBHOOK_POST_COMMENTS", raising=False)
+
+    settings = config.get_settings()
+
+    assert settings.github_webhook_secret is None
+    assert settings.webhook_post_comments is False
