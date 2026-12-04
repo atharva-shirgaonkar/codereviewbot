@@ -15,6 +15,7 @@ from .signature import verify_signature
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="CodeReviewBot webhook")
+app.include_router(ui_router)
 delivery_store: DeliveryStore = InMemoryDeliveryStore()
 _REVIEW_ACTIONS = {"opened", "synchronize", "reopened"}
 
