@@ -51,3 +51,7 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
             dry_run=not request.post_comments,
         )
     except ReviewParseError as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"The model returned an invalid review ({error.reason}).",
+        ) from None
