@@ -37,3 +37,7 @@ async def review_page() -> str:
 async def start_review(request: ReviewRequest) -> dict[str, object]:
     """Run one review and return its findings and usage."""
     repo = request.repo.strip()
+    if not _REPO_PATTERN.fullmatch(repo):
+        raise HTTPException(status_code=422, detail="Enter a repository as owner/name.")
+
+    tracker = UsageTracker()
