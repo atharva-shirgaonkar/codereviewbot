@@ -55,3 +55,6 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
             status_code=502,
             detail=f"The model returned an invalid review ({error.reason}).",
         ) from None
+    except Exception as error:
+        logger.warning("Browser review failed (%s).", type(error).__name__)
+        raise HTTPException(
