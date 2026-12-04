@@ -41,3 +41,6 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
         raise HTTPException(status_code=422, detail="Enter a repository as owner/name.")
 
     tracker = UsageTracker()
+    try:
+        result = await run_in_threadpool(
+            run_review,
