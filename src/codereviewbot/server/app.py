@@ -11,6 +11,7 @@ from ..agent.loop import run_review
 from ..config import get_settings
 from .dedupe import DeliveryStore, InMemoryDeliveryStore
 from .signature import verify_signature
+from .ui import router as ui_router
 
 
 logger = logging.getLogger(__name__)
