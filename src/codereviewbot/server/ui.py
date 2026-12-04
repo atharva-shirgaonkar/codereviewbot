@@ -58,3 +58,7 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
     except Exception as error:
         logger.warning("Browser review failed (%s).", type(error).__name__)
         raise HTTPException(
+            status_code=502,
+            detail=f"Review failed ({type(error).__name__}). Check the server log and settings.",
+        ) from None
+
