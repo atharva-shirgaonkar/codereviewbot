@@ -87,3 +87,21 @@ _PAGE = r"""<!doctype html>
     .options { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: #aab5c4; font-size: 13px; }
     .options input { width: 16px; height: 16px; accent-color: #55cda2; }
     button { grid-column: 1 / -1; justify-self: start; border: 0; border-radius: 9px; padding: 12px 18px; color: #07130f; background: #77d9b2; font: inherit; font-weight: 750; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .hint { margin: 14px 0 0; color: #8190a2; font-size: 12px; }
+    #status { min-height: 22px; margin: 20px 0 0; color: #f3c879; font-size: 14px; }
+    #result { display: none; margin-top: 20px; }
+    .summary { padding: 18px; border-left: 3px solid #77d9b2; border-radius: 5px; background: #10151d; line-height: 1.6; }
+    .meta { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0; }
+    .pill { padding: 7px 10px; border: 1px solid #303b49; border-radius: 99px; color: #b9c5d4; font-size: 12px; }
+    .finding { margin-top: 10px; padding: 15px 17px; border: 1px solid #303b49; border-radius: 10px; background: #131a23; }
+    .finding-head { display: flex; justify-content: space-between; gap: 12px; color: #dce5ef; font-size: 13px; }
+    .severity { color: #f3c879; text-transform: uppercase; font-size: 11px; font-weight: 750; }
+    .finding p { margin: 9px 0 0; color: #aab5c4; line-height: 1.55; }
+    details { margin-top: 18px; color: #9aa8b8; font-size: 13px; }
+    pre { overflow: auto; padding: 16px; border-radius: 9px; background: #0c1117; color: #c3d0df; }
+    @media (max-width: 600px) { main { margin-top: 38px; } .panel { padding: 20px; } form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
