@@ -145,3 +145,43 @@ function showReview(data) {
   meta.append(element('span', 'pill', `${usage.total_tokens} tokens`));
   meta.append(element('span', 'pill', usage.cost_usd === null ? 'Cost unknown' : `$${usage.cost_usd.toFixed(6)}`));
   resultBox.append(meta);
+  if (!review.comments.length) resultBox.append(element('div', 'finding', 'No issues found.'));
+  for (const comment of review.comments) {
+    const card = element('article', 'finding');
+    const head = element('div', 'finding-head');
+    head.append(element('strong', '', `${comment.path}:${comment.line}`));
+    head.append(element('span', 'severity', comment.severity));
+    card.append(head, element('p', '', comment.message));
+    resultBox.append(card);
+  }
+  const details = document.createElement('details');
+  details.append(element('summary', '', 'View raw review JSON'));
+  details.append(element('pre', '', JSON.stringify(review, null, 2)));
+  resultBox.append(details);
+  resultBox.style.display = 'block';
+}
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  resultBox.style.display = 'none';
+  statusBox.textContent = 'Reviewing… this can take a little while for local models.';
+  button.disabled = true;
+  const values = new FormData(form);
+  try {
+    const response = await fetch('/api/review', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        repo: values.get('repo'), pr_number: Number(values.get('pr_number')),
+        post_comments: values.has('post_comments')
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'Review request failed.');
+    statusBox.textContent = 'Review complete.';
+    showReview(data);
+  } catch (error) {
+    statusBox.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
