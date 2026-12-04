@@ -44,3 +44,7 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
     try:
         result = await run_in_threadpool(
             run_review,
+            repo,
+            request.pr_number,
+            HttpLLMClient(),
+            tracker=tracker,
