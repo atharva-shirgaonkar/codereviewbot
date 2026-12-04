@@ -34,3 +34,6 @@ async def review_page() -> str:
 
 
 @router.post("/api/review")
+async def start_review(request: ReviewRequest) -> dict[str, object]:
+    """Run one review and return its findings and usage."""
+    repo = request.repo.strip()
