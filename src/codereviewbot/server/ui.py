@@ -26,3 +26,6 @@ class ReviewRequest(BaseModel):
     pr_number: int = Field(gt=0)
     post_comments: bool = False
 
+
+@router.get("/", response_class=HTMLResponse)
+async def review_page() -> str:
