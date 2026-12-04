@@ -16,3 +16,4 @@ from ..usage import UsageTracker
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
