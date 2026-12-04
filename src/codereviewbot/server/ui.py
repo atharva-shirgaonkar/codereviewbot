@@ -105,3 +105,21 @@ _PAGE = r"""<!doctype html>
 </head>
 <body>
 <main>
+  <div class="eyebrow">Pull request review</div>
+  <h1>CodeReviewBot</h1>
+  <p class="intro">Get a focused review of a GitHub pull request. Findings include file paths, line numbers, and severity.</p>
+  <section class="panel">
+    <form id="review-form">
+      <label>GitHub repository
+        <input name="repo" placeholder="owner/repository" required autocomplete="off">
+      </label>
+      <label>Pull request number
+        <input name="pr_number" type="number" min="1" placeholder="123" required>
+      </label>
+      <label class="options"><input name="post_comments" type="checkbox"> Allow the bot to post comments on GitHub</label>
+      <button id="submit" type="submit">Review pull request</button>
+    </form>
+    <p class="hint">Comments stay in dry-run mode unless you enable the checkbox. A configured model and GitHub access are required.</p>
+    <div id="status" role="status"></div>
+    <div id="result"></div>
+  </section>
