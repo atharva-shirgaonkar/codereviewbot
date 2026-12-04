@@ -62,3 +62,6 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
             detail=f"Review failed ({type(error).__name__}). Check the server log and settings.",
         ) from None
 
+    return {"review": result.model_dump(mode="json"), "usage": tracker.summary()}
+
+
