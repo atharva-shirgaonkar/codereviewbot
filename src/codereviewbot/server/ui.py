@@ -48,3 +48,6 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
             request.pr_number,
             HttpLLMClient(),
             tracker=tracker,
+            dry_run=not request.post_comments,
+        )
+    except ReviewParseError as error:
