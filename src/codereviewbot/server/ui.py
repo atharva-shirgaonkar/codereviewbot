@@ -185,3 +185,5 @@ form.addEventListener('submit', async (event) => {
   }
 });
 </script>
+</body>
+</html>"""
