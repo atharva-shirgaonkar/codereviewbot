@@ -29,3 +29,6 @@ class ReviewRequest(BaseModel):
 
 @router.get("/", response_class=HTMLResponse)
 async def review_page() -> str:
+    """Serve the single-page review form."""
+    return _PAGE
+
