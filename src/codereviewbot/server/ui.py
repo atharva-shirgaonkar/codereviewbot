@@ -123,3 +123,25 @@ _PAGE = r"""<!doctype html>
     <div id="status" role="status"></div>
     <div id="result"></div>
   </section>
+</main>
+<script>
+const form = document.querySelector('#review-form');
+const button = document.querySelector('#submit');
+const statusBox = document.querySelector('#status');
+const resultBox = document.querySelector('#result');
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function showReview(data) {
+  resultBox.replaceChildren();
+  const review = data.review;
+  resultBox.append(element('div', 'summary', review.summary || 'No summary was provided.'));
+  const usage = data.usage;
+  const meta = element('div', 'meta');
+  meta.append(element('span', 'pill', `${review.comments.length} finding(s)`));
+  meta.append(element('span', 'pill', `${usage.total_tokens} tokens`));
+  meta.append(element('span', 'pill', usage.cost_usd === null ? 'Cost unknown' : `$${usage.cost_usd.toFixed(6)}`));
+  resultBox.append(meta);
