@@ -32,3 +32,5 @@ async def review_page() -> str:
     """Serve the single-page review form."""
     return _PAGE
 
+
+@router.post("/api/review")
