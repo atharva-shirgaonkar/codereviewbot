@@ -65,3 +65,25 @@ async def start_review(request: ReviewRequest) -> dict[str, object]:
     return {"review": result.model_dump(mode="json"), "usage": tracker.summary()}
 
 
+_PAGE = r"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeReviewBot</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #e8edf5; background: #10151d; }
+    main { width: min(960px, calc(100% - 36px)); margin: 64px auto; }
+    .eyebrow { color: #77d9b2; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 12px 0 8px; font-size: clamp(34px, 6vw, 54px); letter-spacing: -.045em; }
+    .intro { max-width: 620px; margin: 0; color: #aab5c4; line-height: 1.65; }
+    .panel { margin-top: 32px; padding: 28px; border: 1px solid #2b3543; border-radius: 18px; background: #171e28; box-shadow: 0 24px 80px #0004; }
+    form { display: grid; grid-template-columns: 1fr 150px; gap: 18px; align-items: end; }
+    label { display: grid; gap: 8px; color: #cbd5e1; font-size: 13px; font-weight: 600; }
+    input { width: 100%; padding: 12px 13px; border: 1px solid #394656; border-radius: 9px; color: #f8fafc; background: #10151d; font: inherit; }
+    input:focus { outline: 2px solid #55cda2; border-color: transparent; }
+    .options { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: #aab5c4; font-size: 13px; }
+    .options input { width: 16px; height: 16px; accent-color: #55cda2; }
+    button { grid-column: 1 / -1; justify-self: start; border: 0; border-radius: 9px; padding: 12px 18px; color: #07130f; background: #77d9b2; font: inherit; font-weight: 750; cursor: pointer; }
