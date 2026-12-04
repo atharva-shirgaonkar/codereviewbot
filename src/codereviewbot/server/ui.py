@@ -15,3 +15,4 @@ from ..usage import UsageTracker
 
 
 logger = logging.getLogger(__name__)
+router = APIRouter()
